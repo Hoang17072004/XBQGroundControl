@@ -35,6 +35,12 @@ Item {
     readonly property real mediumFontPointRatio:     1.25
     readonly property real largeFontPointRatio:      1.5
 
+    //myown
+    property color greencolor: "#5BE0E5"
+    property color graycolor: "#292929"
+    property color blurgraycolor: "#484848"
+    //endmyown
+
     /// You can use these properties to position ui elements in a screen resolution independent manner. Using fixed positioning values should not
     /// be done. All positioning should be done using anchors or a ratio of the defaultFontPixelHeight and defaultFontPixelWidth values. This way
     /// your ui elements will reposition themselves appropriately on varying screen sizes and resolutions.

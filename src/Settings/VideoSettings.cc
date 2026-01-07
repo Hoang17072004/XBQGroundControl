@@ -165,6 +165,14 @@ DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, rtspUrl)
     }
     return _rtspUrlFact;
 }
+DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, secondrtspUrl)
+{
+    if (!_secondrtspUrlFact) {
+        _secondrtspUrlFact = _createSettingsFact(secondrtspUrlName);
+        connect(_secondrtspUrlFact, &Fact::valueChanged, this, &VideoSettings::_configChanged);
+    }
+    return _secondrtspUrlFact;
+}
 
 DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, tcpUrl)
 {
@@ -174,6 +182,7 @@ DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, tcpUrl)
     }
     return _tcpUrlFact;
 }
+
 
 bool VideoSettings::streamConfigured(void)
 {

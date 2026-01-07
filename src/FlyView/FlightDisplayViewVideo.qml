@@ -28,6 +28,9 @@ Item {
     property bool   _isMode_FIT_HEIGHT: _fitMode === 1
     property bool   _isMode_FILL:       _fitMode === 2
     property bool   _isMode_NO_CROP:    _fitMode === 3
+    //myown
+    property string videoobjectname: "videoContent"
+    //endmyown
 
     function getWidth() {
         return videoBackground.getWidth()
@@ -37,6 +40,7 @@ Item {
     }
 
     property double _thermalHeightFactor: 0.85 //-- TODO
+    property alias noVideoImage: noVideo.source
 
         Image {
             id:             noVideo
@@ -103,7 +107,7 @@ Item {
             id: videoBackgroundComponent
             QGCVideoBackground {
                 id:             videoContent
-                objectName:     "videoContent"
+                objectName:     root.videoobjectname
 
                 Connections {
                     target: QGroundControl.videoManager
@@ -150,6 +154,7 @@ Item {
             // GStreamer is causing crashes on Lenovo laptop OpenGL Intel drivers. In order to workaround this
             // we don't load a QGCVideoBackground object when video is disabled. This prevents any video rendering
             // code from running. Hence the Loader to completely remove it.
+            id: videoLoader
             height:             parent.getHeight()
             width:              parent.getWidth()
             anchors.centerIn:   parent

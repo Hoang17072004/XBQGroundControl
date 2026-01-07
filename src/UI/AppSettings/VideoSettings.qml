@@ -67,6 +67,21 @@ SettingsPage {
             visible:                    _requiresUDPUrl && _videoSettings.udpUrl.visible
         }
     }
+    SettingsGroupLayout {
+        Layout.fillWidth:   true
+        heading:            qsTr("Connection")
+        visible:            !_videoSourceDisabled && !_videoAutoStreamConfig && (_isTCP || _isRTSP | _requiresUDPUrl)
+
+        LabelledFactTextField {
+            Layout.fillWidth:           true
+            textFieldPreferredWidth:    _urlFieldWidth
+            label:                      qsTr("RTSP URL")
+            fact:                       _videoSettings.secondrtspUrl
+            visible:                    true//_isRTSP && _videoSettings.rtspUrl.visible
+        }
+
+
+    }
 
     SettingsGroupLayout {
         Layout.fillWidth:   true

@@ -25,6 +25,14 @@
     "default":     ""
 },
 {
+  "name":"secondrtspUrl",
+    "shortDesc":"India RTSP Url",
+    "longDesc":"RTSP demand and onlytest for my india app",
+    "type": "string",
+    "default": ""
+},
+
+{
     "name":             "tcpUrl",
     "shortDesc": "Video TCP Url",
     "longDesc":  "TCP url address and port to bind to for video stream. Example: 192.168.143.200:3001",

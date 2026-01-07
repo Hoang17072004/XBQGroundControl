@@ -81,6 +81,9 @@ void VideoManager::init(QQuickWindow *mainWindow)
     (void) connect(_videoSettings->videoSource(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
     (void) connect(_videoSettings->udpUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
     (void) connect(_videoSettings->rtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    //myown
+    (void) connect(_videoSettings->secondrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    //endmyown
     (void) connect(_videoSettings->tcpUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
     (void) connect(_videoSettings->aspectRatio(), &Fact::rawValueChanged, this, &VideoManager::aspectRatioChanged);
     (void) connect(_videoSettings->lowLatencyMode(), &Fact::rawValueChanged, this, [this](const QVariant &value) { Q_UNUSED(value); _restartAllVideos(); });
@@ -109,7 +112,8 @@ void VideoManager::_initAfterQmlIsReady()
 
     static const QStringList videoStreamList = {
         "videoContent",
-        "thermalVideo"
+        "thermalVideo",
+        "secondvideoContent"
     };
     for (const QString &streamName : videoStreamList) {
         VideoReceiver *receiver = QGCCorePlugin::instance()->createVideoReceiver(this);
@@ -542,6 +546,13 @@ bool VideoManager::_updateSettings(VideoReceiver *receiver)
             qCCritical(VideoManagerLog) << "Video source URI \"" << source << "\" is not supported. Please add support!";
         }
     }
+
+    //myown
+    const QString secondrtspurl=_videoSettings->secondrtspUrl()->rawValue().toString();
+    settingsChanged|=_updateVideoUri(receiver,secondrtspurl);
+
+    //endmyown
+
 
     return settingsChanged;
 }

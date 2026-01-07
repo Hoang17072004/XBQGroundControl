@@ -108,13 +108,24 @@ ApplicationWindow {
         flyView.visible = false
         planView.visible = true
         toolDrawer.visible = false
+        landing.visible=false
     }
 
     function showFlyView() {
         flyView.visible = true
         planView.visible = false
         toolDrawer.visible = false
+        landing.visible=false
     }
+    //myown
+    function showLanding() {
+        flyView.visible = false
+        planView.visible = false
+        toolDrawer.visible = false
+        landing.visible=true
+    }
+
+    //endmyown
 
     function showTool(toolTitle, toolSource, toolIcon) {
         toolDrawer.backIcon     = flyView.visible ? "/qmlimages/PaperPlane.svg" : "/qmlimages/Plan.svg"
@@ -257,6 +268,11 @@ ApplicationWindow {
     FlyView {
         id:                     flyView
         anchors.fill:           parent
+    }
+    Landing{
+        id: landing
+        anchors.fill: parent
+        visible:false
     }
 
     PlanView {

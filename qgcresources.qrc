@@ -99,11 +99,32 @@
         <file alias="gcscontrol_gcs.svg">resources/gcscontrolIndicator/gcscontrol_gcs.svg</file>
         <file alias="gcscontrol_line.svg">resources/gcscontrolIndicator/gcscontrol_line.svg</file>
     </qresource>
-        <qresource prefix="/qml">
+    <qresource prefix="/qml">
         <file alias="QGroundControl/AppSettings/NTRIPSettings.qml">src/UI/AppSettings/NTRIPSettings.qml</file>
         <file alias="NTRIPSettings.qml">src/UI/AppSettings/NTRIPSettings.qml</file>
     </qresource>
     <qresource prefix="/json">
         <file alias="NTRIP.SettingsGroup.json">src/Settings/NTRIP.SettingsGroup.json</file>
+    </qresource>
+    <qresource prefix="/">
+        <file>res/icons/airplane1.png</file>
+        <file>res/icons/avata2.png</file>
+        <file>res/icons/Avatar1.png</file>
+        <file>res/icons/bluetooth.png</file>
+        <file>res/icons/borderbattery.png</file>
+        <file>res/icons/controllayout.png</file>
+        <file>res/icons/heading.png</file>
+        <file>res/icons/icon-park-outline_drone.png</file>
+        <file>res/icons/imagececius.png</file>
+        <file>res/icons/logout.png</file>
+        <file>res/icons/notify.png</file>
+        <file>res/icons/notpass.png</file>
+        <file>res/icons/pass.png</file>
+        <file>res/icons/tsallaloww1.png</file>
+        <file>res/icons/video.png</file>
+        <file>res/icons/wifi.png</file>
+        <file>res/icons/imagetree.jpg</file>
+        <file>res/icons/fennixicon.png</file>
+        <file>res/icons/heading1.png</file>
     </qresource>
 </RCC>

@@ -180,4 +180,5 @@ Item {
         utmspSliderTrigger: utmspSendActTrigger
         visible:            !QGroundControl.videoManager.fullScreen
     }
+
 }

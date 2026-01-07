@@ -97,6 +97,19 @@ ToolIndicatorPage {
                     }
                 }
             }
+            SubMenuButton{
+                id: landingButton
+                implicitHeight: root._toolButtonHeight
+                Layout.fillWidth: true
+                text: qsTr("Landing")
+                imageResource: "/res/icons/icon-park-outline_drone.png"
+                onClicked: {
+                    if (mainWindow.allowViewSwitch()) {
+                        mainWindow.closeIndicatorDrawer()
+                        mainWindow.showLanding()
+                    }
+                }
+            }
 
             ColumnLayout {
                 id: versionColumnLayout

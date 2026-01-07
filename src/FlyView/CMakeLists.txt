@@ -69,4 +69,8 @@ qt_add_qml_module(FlyViewModule
         VehicleWarnings.qml
         VirtualJoystick.qml
     NO_PLUGIN
+    QML_FILES Landing.qml
+    QML_FILES LandingHeader.qml
+    QML_FILES LandingHeaderButton.qml
+    QML_FILES LandingFooter.qml
 )
