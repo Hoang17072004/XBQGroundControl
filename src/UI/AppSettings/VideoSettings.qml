@@ -69,7 +69,7 @@ SettingsPage {
     }
     SettingsGroupLayout {
         Layout.fillWidth:   true
-        heading:            qsTr("Connection")
+        heading:            qsTr("Second Connection")
         visible:            !_videoSourceDisabled && !_videoAutoStreamConfig && (_isTCP || _isRTSP | _requiresUDPUrl)
 
         LabelledFactTextField {

@@ -140,7 +140,9 @@ Vehicle::Vehicle(LinkInterface*             link,
 
     _autopilotPlugin = _firmwarePlugin->autopilotPlugin(this);
     _autopilotPlugin->setParent(this);
-
+    //myonw
+    autopilotPluginChanged();
+    //endmyown
     // PreArm Error self-destruct timer
     connect(&_prearmErrorTimer, &QTimer::timeout, this, &Vehicle::_prearmErrorTimeout);
     _prearmErrorTimer.setInterval(_prearmErrorTimeoutMSecs);

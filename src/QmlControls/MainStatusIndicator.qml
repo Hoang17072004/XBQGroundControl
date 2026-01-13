@@ -24,6 +24,10 @@ RowLayout {
     }
 
     QGCPalette { id: qgcPal }
+    property alias color: mainStatusLabel.color
+    clip: true
+    property alias pointSize: mainStatusLabel.font.pointSize
+
 
     QGCLabel {
         id:                 mainStatusLabel

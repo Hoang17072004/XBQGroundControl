@@ -73,4 +73,11 @@ qt_add_qml_module(FlyViewModule
     QML_FILES LandingHeader.qml
     QML_FILES LandingHeaderButton.qml
     QML_FILES LandingFooter.qml
+    QML_FILES MyFlyview.qml
+    QML_FILES MyFlyviewToolBar.qml
+    QML_FILES MyGuidedValueSlider.qml
+    QML_FILES ArrowMapFlyview.qml
+    QML_FILES ChooseMapFlyview.qml
+    QML_FILES MyTelemetryValueBar.qml
+    QML_FILES FlyviewImageVideoControl.qml
 )

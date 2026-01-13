@@ -11,7 +11,7 @@ class VehicleFactGroup : public FactGroup
     Q_PROPERTY(Fact *rollRate               READ rollRate               CONSTANT)
     Q_PROPERTY(Fact *pitchRate              READ pitchRate              CONSTANT)
     Q_PROPERTY(Fact *yawRate                READ yawRate                CONSTANT)
-    Q_PROPERTY(Fact *groundSpeed            READ groundSpeed            CONSTANT)
+    Q_PROPERTY(Fact *groundSpeed            READ groundSpeed   NOTIFY groundSpeedChanged         CONSTANT)
     Q_PROPERTY(Fact *airSpeed               READ airSpeed               CONSTANT)
     Q_PROPERTY(Fact *airSpeedSetpoint       READ airSpeedSetpoint       CONSTANT)
     Q_PROPERTY(Fact *climbRate              READ climbRate              CONSTANT)
@@ -22,7 +22,7 @@ class VehicleFactGroup : public FactGroup
     Q_PROPERTY(Fact *altitudeTuningSetpoint READ altitudeTuningSetpoint CONSTANT)
     Q_PROPERTY(Fact *xTrackError            READ xTrackError            CONSTANT)
     Q_PROPERTY(Fact *rangeFinderDist        READ rangeFinderDist        CONSTANT)
-    Q_PROPERTY(Fact *flightDistance         READ flightDistance         CONSTANT)
+    Q_PROPERTY(Fact *flightDistance         READ flightDistance NOTIFY fligthDistanceChanged        CONSTANT)
     Q_PROPERTY(Fact *distanceToHome         READ distanceToHome         CONSTANT)
     Q_PROPERTY(Fact *timeToHome             READ timeToHome             CONSTANT)
     Q_PROPERTY(Fact *missionItemIndex       READ missionItemIndex       CONSTANT)
@@ -35,7 +35,7 @@ class VehicleFactGroup : public FactGroup
     Q_PROPERTY(Fact *hobbs                  READ hobbs                  CONSTANT)
     Q_PROPERTY(Fact *throttlePct            READ throttlePct            CONSTANT)
     Q_PROPERTY(Fact *imuTemp                READ imuTemp                CONSTANT)
-
+    Q_PROPERTY(Fact *flightTime         READ flightTime   NOTIFY flightTimeChaned         CONSTANT)
 public:
     explicit VehicleFactGroup(QObject *parent = nullptr);
 
@@ -69,6 +69,7 @@ public:
     Fact *hobbs() { return &_hobbsFact; }
     Fact *throttlePct() { return &_throttlePctFact; }
     Fact *imuTemp() { return &_imuTempFact; }
+    Fact *flightTime() { return &_flightTimeFact;}
 
     void handleMessage(Vehicle *vehicle, const mavlink_message_t &message) override;
 
@@ -119,7 +120,10 @@ protected:
 
 protected:
     bool _altitudeMessageAvailable = false;
-
+signals:
+    void groundSpeedChanged();
+ void fligthDistanceChanged();
+    void flightTimeChaned();
 private:
     void _handleAttitudeWorker(double rollRadians, double pitchRadians, double yawRadians);
 

@@ -126,5 +126,25 @@
         <file>res/icons/imagetree.jpg</file>
         <file>res/icons/fennixicon.png</file>
         <file>res/icons/heading1.png</file>
+        <file>res/icons/battery.svg</file>
+        <file>res/icons/radio.png</file>
+        <file>res/icons/sattely.png</file>
+        <file>res/icons/game-icons_battery-75.png</file>
+        <file>res/icons/wifi2.png</file>
+        <file>res/icons/map1.png</file>
+        <file>res/icons/map2.png</file>
+        <file>res/icons/3d.png</file>
+        <file>res/icons/rada.png</file>
+        <file>res/icons/rada1.png</file>
+        <file>res/icons/rada1.svg</file>
+        <file>res/icons/rada2.svg</file>
+        <file>res/icons/target.svg</file>
+        <file>res/fonts/anta-font/anta-regular.ttf</file>
+        <file>res/fonts/orbitron/orbitron-black.otf</file>
+        <file>res/fonts/orbitron/orbitron-bold.otf</file>
+        <file>res/fonts/orbitron/orbitron-light.otf</file>
+        <file>res/fonts/orbitron/orbitron-medium.otf</file>
+        <file>res/icons/target1.svg</file>
+        <file>res/icons/teeth.png</file>
     </qresource>
 </RCC>

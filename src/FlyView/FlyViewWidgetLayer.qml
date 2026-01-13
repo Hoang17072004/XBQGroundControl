@@ -61,6 +61,7 @@ Item {
         property real topEdgeRightInset:    height + _layoutMargin
         property real rightEdgeTopInset:    width + _layoutMargin
         property real rightEdgeCenterInset: rightEdgeTopInset
+        // visible: false
     }
 
     FlyViewTopRightColumnLayout {
@@ -68,11 +69,13 @@ Item {
         anchors.top:        parent.top
         anchors.right:      parent.right
         spacing:            _layoutSpacing
-        visible:           !topRightPanel.visible
+        visible:           true//!topRightPanel.visible
+        anchors.verticalCenter: parent.verticalCenter
 
         property real topEdgeRightInset:    childrenRect.height + _layoutMargin
         property real rightEdgeTopInset:    width + _layoutMargin
         property real rightEdgeCenterInset: rightEdgeTopInset
+        rootheight: _root.height
     }
 
     FlyViewBottomRightRowLayout {
@@ -84,6 +87,7 @@ Item {
         property real bottomEdgeRightInset:     height + _layoutMargin
         property real bottomEdgeCenterInset:    bottomEdgeRightInset
         property real rightEdgeBottomInset:     width + _layoutMargin
+        visible: false
     }
 
     FlyViewMissionCompleteDialog {
@@ -184,5 +188,53 @@ Item {
         id: preFlightChecklistPopup
         FlyViewPreFlightChecklistPopup {
         }
+    }
+    // MyTelemetryValueBar{
+    //     id:telemetrybar
+    //     // x: _centerViewport.x + _centerViewport.width / 2 - width / 2
+    //     anchors.horizontalCenter: parent.horizontalCenter//mapControl.horizontalCenter
+    //     anchors.bottom: parent.bottom//mapControl.bottom
+    //     anchors.bottomMargin: 20
+    // }
+
+    // Rectangle{
+    //     id:targetcomponent
+    //     // x: _centerViewport.x - width / 2
+    //     // y: _centerViewport.y + _centerViewport.height/2 -height/2
+    //     anchors.centerIn:parent//mapControl
+    //     RowLayout{
+    //         spacing: 40
+    //         Image{
+    //             source: "/res/icons/target.svg"
+    //             Layout.preferredWidth: Math.min(0.3*_root.width,100)
+    //             Layout.preferredHeight: Math.min(0.3*_root.height,100)
+    //             fillMode: Image.PreserveAspectFit
+    //             // rotation: 180
+    //         }
+    //         Image{
+    //             source: "/res/icons/target.svg"
+    //             Layout.preferredWidth: Math.min(0.3*_root.width,100)
+    //             Layout.preferredHeight: Math.min(0.3*_root.height,100)
+    //             fillMode: Image.PreserveAspectFit
+    //             rotation: 180
+    //         }
+    //     }
+    // }
+
+
+    MyTelemetryValueBar{
+        id:telemetrybar
+        // x: _root.width/2-width/2//_centerViewport.x + _centerViewport.width / 2 - width / 2
+        anchors.horizontalCenter: parent.horizontalCenter//mapControl.horizontalCenter
+        anchors.bottom: parent.bottom//mapControl.bottom
+        anchors.bottomMargin: 20
+    }
+    Image{
+        anchors.centerIn: parent
+        source: "/res/icons/target1.svg"
+        Layout.preferredWidth: Math.min(0.4*_root.width,300)
+        Layout.preferredHeight: Math.min(0.3*_root.height,100)
+        fillMode: Image.PreserveAspectFit
+        // rotation: 180
     }
 }

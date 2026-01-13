@@ -360,6 +360,7 @@ Rectangle {
             }
 
             QGCColoredImage {
+                //setting cho nay
                 Layout.alignment:       Qt.AlignHCenter
                 source:                 "/res/gear-black.svg"
                 mipmap:                 true

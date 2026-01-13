@@ -41,6 +41,18 @@ VehicleFactGroup::VehicleFactGroup(QObject *parent)
     _addFact(&_imuTempFact);
 
     _hobbsFact.setRawValue(QStringLiteral("––––:––:––"));
+    // connect(&_groundSpeedFact,&Fact::valueChanged,this,[this](const QVariant &value){
+    //     emit groundSpeedChanged();
+    // });
+    // connect(&_flightTimeFact,&Fact::valueChanged,this,[this](const QVariant &value){
+    //      qDebug()<<"Flight time change: "<<value.toDouble();
+    //     emit flightTimeChaned();
+
+    // });
+    // connect(&_flightDistanceFact,&Fact::valueChanged,this,[this](const QVariant &value){
+
+    //     emit fligthDistanceChanged();
+    // });
 }
 
 void VehicleFactGroup::handleMessage(Vehicle *vehicle, const mavlink_message_t &message)

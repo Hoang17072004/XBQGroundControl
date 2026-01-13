@@ -265,7 +265,7 @@ ApplicationWindow {
         color:          QGroundControl.globalPalette.window
     }
 
-    FlyView {
+    MyFlyview {
         id:                     flyView
         anchors.fill:           parent
     }
@@ -500,6 +500,98 @@ ApplicationWindow {
                     QGroundControl.multiVehicleManager.activeVehicle.resetErrorLevelMessages();
                 }
             }
+        }
+    }
+    //-------------------------------------------------------------------------
+    //--second drawer mine
+    function showmypopup(drawerComponent,indicatorItem){
+        mypopup.sourceComponent=drawerComponent
+        mypopup.indicatorItem=indicatorItem
+        mypopup.open()
+    }
+    function closemypopup(){
+        mypopup.close()
+    }
+
+    Popup {
+        id: mypopup
+        modal: true
+        focus: false
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        property Component sourceComponent
+        property var indicatorItem
+        property real _margins: ScreenTools.defaultFontPixelHeight / 4
+
+        padding: _margins * 2
+
+        x: calcXPosition()
+        y: ScreenTools.toolbarHeight + _margins
+
+        function calcXPosition() {
+            if (!indicatorItem || contentItem.implicitWidth <= 0)
+                return _margins
+
+            var xCenter = indicatorItem.mapToItem(
+                mainWindow.contentItem,
+                indicatorItem.width / 2,
+                0
+            ).x
+
+            return Math.max(
+                _margins,
+                Math.min(
+                    xCenter - contentItem.implicitWidth / 2,
+                    mainWindow.contentItem.width
+                    - contentItem.implicitWidth
+                    - _margins
+                    - (mypopup.padding * 2)
+                )
+            )
+        }
+
+        background: Rectangle {
+            color: "transparent"
+        }
+
+        // ⭐ GIỐNG QGC: contentItem quyết định size popup
+        // contentItem: Item {
+        //     implicitWidth: contentLoader.implicitWidth
+        //     implicitHeight: contentLoader.implicitHeight
+
+        //     Loader {
+        //         id: contentLoader
+        //     }
+        // }
+
+        contentItem: QGCFlickable {
+            interactive: false
+                focus: false
+            implicitWidth:  Math.min(
+                mainWindow.contentItem.width - (2 * mypopup._margins) - (mypopup.padding * 2),
+                contentLoader.width
+            )
+            implicitHeight: Math.min(
+                mainWindow.contentItem.height - ScreenTools.toolbarHeight - (2 * mypopup._margins) - (mypopup.padding * 2),
+                contentLoader.height
+            )
+
+            contentWidth:  contentLoader.width
+            contentHeight: contentLoader.height
+
+            Loader {
+                id: contentLoader
+                // ❌ KHÔNG anchors.fill
+            }
+        }
+
+        onOpened: {
+            contentLoader.sourceComponent = sourceComponent
+        }
+
+        onClosed: {
+            contentLoader.sourceComponent = undefined
+            indicatorItem = undefined
         }
     }
 

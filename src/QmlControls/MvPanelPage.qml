@@ -15,7 +15,7 @@ Item {
         border.color:       QGroundControl.globalPalette.groupBorder
         border.width:       showBorder ? 1 : 0
         radius:             ScreenTools.defaultFontPixelHeight / 3
-
+        visible: false
         Item {
             id:                   contentContainer
             anchors.fill:         parent

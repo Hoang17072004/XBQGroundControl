@@ -14,6 +14,7 @@ Rectangle {
             Layout.preferredHeight: 50
 
         }
+
         RowLayout{
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -21,6 +22,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 noVideoImage: "/res/icons/imagetree.jpg"
+                videoobjectname: "videoContent"
             }
             FlightDisplayViewVideo{
                 Layout.fillWidth: true

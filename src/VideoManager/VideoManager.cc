@@ -518,9 +518,17 @@ bool VideoManager::_updateSettings(VideoReceiver *receiver)
     settingsChanged |= _updateAutoStream(receiver);
 
     const QString source = _videoSettings->videoSource()->rawValue().toString();
+
     if (source == VideoSettings::videoSourceUDPH264) {
         settingsChanged |= _updateVideoUri(receiver, QStringLiteral("udp://%1").arg(_videoSettings->udpUrl()->rawValue().toString()));
-    } else if (source == VideoSettings::videoSourceUDPH265) {
+    } else if (receiver->name()=="secondvideoContent" ) {
+        //myown
+        const QString secondrtspurl=_videoSettings->secondrtspUrl()->rawValue().toString();
+        settingsChanged|=_updateVideoUri(receiver,secondrtspurl);
+
+        //endmyown
+
+    }else if (source == VideoSettings::videoSourceUDPH265) {
         settingsChanged |= _updateVideoUri(receiver, QStringLiteral("udp265://%1").arg(_videoSettings->udpUrl()->rawValue().toString()));
     } else if (source == VideoSettings::videoSourceMPEGTS) {
         settingsChanged |= _updateVideoUri(receiver, QStringLiteral("mpegts://%1").arg(_videoSettings->udpUrl()->rawValue().toString()));
@@ -547,11 +555,6 @@ bool VideoManager::_updateSettings(VideoReceiver *receiver)
         }
     }
 
-    //myown
-    const QString secondrtspurl=_videoSettings->secondrtspUrl()->rawValue().toString();
-    settingsChanged|=_updateVideoUri(receiver,secondrtspurl);
-
-    //endmyown
 
 
     return settingsChanged;

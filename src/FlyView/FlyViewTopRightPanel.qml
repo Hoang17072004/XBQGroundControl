@@ -15,7 +15,7 @@ Rectangle {
     radius:         ScreenTools.defaultFontPixelHeight / 2
     visible:        !QGroundControl.videoManager.fullScreen && _multipleVehicles && _settingEnableMVPanel
     clip:           true
-
+    // visible: false
     property bool _settingEnableMVPanel:    QGroundControl.settingsManager.appSettings.enableMultiVehiclePanel.value
     property bool  _multipleVehicles:       QGroundControl.multiVehicleManager.vehicles.count > 1
     property var   vehicles:                QGroundControl.multiVehicleManager.vehicles
@@ -202,6 +202,7 @@ Rectangle {
                     // We use a Loader to load the photoVideoControlComponent only when the active vehicle is not null
                     // This make it easier to implement PhotoVideoControl without having to check for the mavlink camera
                     // to be null all over the place
+                    visible: false
 
                     Loader {
                         id:                         photoVideoControlLoader
@@ -214,6 +215,7 @@ Rectangle {
                             id: photoVideoControlComponent
 
                             PhotoVideoControl {
+                                visible: false
                             }
                         }
                     }

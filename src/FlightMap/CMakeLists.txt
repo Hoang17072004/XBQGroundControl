@@ -40,4 +40,5 @@ qt_add_qml_module(FlightMapModule
         FlightMap.qml
         MapScale.qml
     NO_PLUGIN
+    QML_FILES Widgets/MyPhotoVideoControl.qml
 )

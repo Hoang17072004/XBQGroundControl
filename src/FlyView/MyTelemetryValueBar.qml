@@ -1,0 +1,60 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+import QtQml
+
+import QGroundControl.Controls
+import QGroundControl.FlightMap
+import QGroundControl
+Rectangle{
+    color: "transparent"
+    width: layout.implicitWidth
+    height: layout.implicitHeight
+    FontLoader{
+        id: customFont
+        source: "/res/fonts/orbitron/orbitron-bold.otf"
+    }
+
+    GridLayout{
+        width: parent.width
+        id:layout
+        columns: 4
+        property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
+        rowSpacing: 20
+        columnSpacing: 20
+        function getFirstCaptureCharacter(str){
+            if(str.length==0) return ""
+            return str.charAt(0).toUpperCase()
+        }
+
+        Repeater{
+            model:  _activeVehicle?[_activeVehicle.flightDistance,_activeVehicle.flightTime,_activeVehicle.groundSpeed,_activeVehicle.airSpeed,
+                                    _activeVehicle.altitudeRelative,_activeVehicle.heading,_activeVehicle.rollRate,_activeVehicle.pitchRate]:[]
+            RowLayout{
+                Text{
+                    text:  getFirstCaptureCharacter(modelData.name)
+                    color: "white"
+                    font.pointSize: 16
+                    font.bold: true
+                    font.family: customFont.name
+                }
+                Text{
+                    text: modelData.enumOrValueString
+
+                    color: "white"
+                    font.pointSize: 16
+                    font.bold: true
+                    font.family: customFont.name
+                }
+                Text{
+                    text: modelData.units
+                    color: "white"
+                    font.bold: true
+                    opacity: 0.8
+                    font.pointSize: 16
+                    font.family: customFont.name
+                }
+            }
+        }
+    }
+}
