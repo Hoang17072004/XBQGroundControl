@@ -144,7 +144,14 @@
         <file>res/fonts/orbitron/orbitron-bold.otf</file>
         <file>res/fonts/orbitron/orbitron-light.otf</file>
         <file>res/fonts/orbitron/orbitron-medium.otf</file>
-        <file>res/icons/target1.svg</file>
+        <file>res/icons/angle1.svg</file>
         <file>res/icons/teeth.png</file>
+        <file>res/icons/smoking.png</file>
+        <file>res/icons/redyellow.png</file>
+        <file>res/icons/attitude_crosshair.svg</file>
+        <file>res/icons/attitude_pointer.svg</file>
+        <file>res/icons/curcle.png</file>
+        <file>res/icons/angle1.png</file>
+        <file>res/icons/angle2.png</file>
     </qresource>
 </RCC>

@@ -51,6 +51,8 @@ Item {
 
     property real   _fullItemZorder:    0
     property real   _pipItemZorder:     QGroundControl.zOrderWidgets
+    // property var arr: [mapControl,videoControl]
+    property alias pipView: mypipview
 
     function _calcCenterViewPort() {
         var newToolInset = Qt.rect(0, 0, width, height)
@@ -66,8 +68,8 @@ Item {
         topEdgeLeftInset:       toolbar.height
         topEdgeCenterInset:     topEdgeLeftInset
         topEdgeRightInset:      topEdgeLeftInset
-        leftEdgeBottomInset:    _pipView.leftEdgeBottomInset
-        bottomEdgeLeftInset:    _pipView.bottomEdgeLeftInset
+        // leftEdgeBottomInset:    _pipView.leftEdgeBottomInset
+        // bottomEdgeLeftInset:    _pipView.bottomEdgeLeftInset
     }
 
     Item {
@@ -78,36 +80,36 @@ Item {
             id:                     mapControl
             planMasterController:   _planController
             rightPanelWidth:        ScreenTools.defaultFontPixelHeight * 9
-            pipView:                _pipView
+            // pipView:                _pipView
             pipMode:                !_mainWindowIsMap
             toolInsets:             customOverlay.totalToolInsets
             mapName:                "FlightDisplayView"
             enabled:                !viewer3DWindow.isOpen
+            pipState.state: pipState.fullState
+            mainwindow: fullHolder
+
 
         }
-
-        FlyViewVideo {
-            id:         videoControl
-            pipView:    _pipView
+        Item{
+            anchors.fill: parent
+            id: fullHolder
         }
 
-        PipView {
-            id:                     _pipView
-            anchors.left:           parent.left
-            anchors.bottom:         parent.bottom
-            anchors.margins:        _toolsMargin
-            item1IsFullSettingsKey: "MainFlyWindowIsMap"
-            item1:                  mapControl
-            item2:                  QGroundControl.videoManager.hasVideo ? videoControl : null
-            show:                   QGroundControl.videoManager.hasVideo && !QGroundControl.videoManager.fullScreen &&
-                                        (videoControl.pipState.state === videoControl.pipState.pipState || mapControl.pipState.state === mapControl.pipState.pipState)
-            z:                      QGroundControl.zOrderWidgets
-
-            property real leftEdgeBottomInset: visible ? width + anchors.margins : 0
-            property real bottomEdgeLeftInset: visible ? height + anchors.margins +60 : 0
+        MyPipView{
+            id:mypipview
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            item1: mapControl
+            // _fullItem: mapControl
+            // z: QGroundControl.zOrderWidgets+1
+            mainwindow: fullHolder
         }
-
-
+        // Rectangle{
+        //     anchors.fill: parent
+        //     color: "green"
+        //        // z:                      QGroundControl.zOrderWidgets+1000
+        // }
 
         FlyViewWidgetLayer {
             id:                     widgetLayer
@@ -116,12 +118,14 @@ Item {
             anchors.left:           parent.left
             anchors.right:         parent.right// guidedValueSlider.visible ? guidedValueSlider.left : parent.right
             anchors.margins:        _widgetMargin
+            // anchors.
             anchors.topMargin:      toolbar.height + _widgetMargin
             z:                      _fullItemZorder + 2 // we need to add one extra layer for map 3d viewer (normally was 1)
             parentToolInsets:       _toolInsets
             mapControl:             _mapControl
             visible:                !QGroundControl.videoManager.fullScreen
             isViewer3DOpen:         viewer3DWindow.isOpen
+            planMasterController:   _planController
         }
 
         FlyViewCustomLayer {
@@ -157,12 +161,31 @@ Item {
             anchors.left:      parent.left
             anchors.leftMargin: 34
             anchors.top:        parent.top
-            anchors.bottom:     choosemap.visible?choosemap.top: _pipView.top
+            anchors.bottom:     mypipview.top//parent.bottom//choosemap.visible?choosemap.top: _pipView.top
             anchors.bottomMargin: 20
             anchors.topMargin:  toolbar.height
             z:                  QGroundControl.zOrderTopMost
             visible:            false
 
+        }
+        ChooseMapFlyview {
+            id: choosemap
+
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            property bool expand: false
+            anchors.bottom:mypipview.top//+60
+            anchors.bottomMargin: 60//mypipview.height+20
+            // anchors.bottomMargin: mypipview.top+10//_pipView.bottomEdgeLeftInset
+
+            z: QGroundControl.zOrderWidgets + 1
+            visible: arrowmap.expand
+            onOpendarkmap:{
+                console.log("Dark map click")
+                choosemap.expand=!choosemap.expand
+                widgetLayer._smallmap.visible=choosemap.expand//!widgetLayer._smallmap.visible
+
+            }
         }
 
         Viewer3D {
@@ -195,20 +218,17 @@ Item {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         anchors.leftMargin: 4
+        // anchors.bottom: parent.bottom//mypipview.top+10
 
     }
-    ChooseMapFlyview {
-        id: choosemap
 
-        anchors.left: _root.left
-        anchors.leftMargin: 20
 
-        anchors.bottom: _root.bottom
-        anchors.bottomMargin: _pipView.bottomEdgeLeftInset
+    // SmallMapFlyview{
+    //     width: 400
+    //     height: 600
+    //     anchors.centerIn: parent
+    // }
 
-        z: QGroundControl.zOrderWidgets + 1
-        visible: arrowmap.expand
-    }
     // Rectangle{
     //     anchors.fill: parent
     //     color:"blue"

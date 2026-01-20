@@ -8,8 +8,10 @@ Rectangle{
     // anchors.verticalCenter: parent.verticalCenter
     // anchors.left: parent.left
     // anchors.leftMargin: 4
-    width: 30
-    height: 60
+    width: height/2//30
+    // id:root
+    property int unit: width/3
+    height: Math.min(60,0.1*parent.height)
     color: "transparent"
     property bool expand: false
     id:root
@@ -23,8 +25,8 @@ Rectangle{
     }
 
     Shape {
-        width: 10
-        height: 20
+        width: 1.0/3*parent.width
+        height: 2*width
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
         anchors.leftMargin: 8
@@ -36,24 +38,24 @@ Rectangle{
             fillColor: "white"
 
             // Đỉnh mũi tên (bên phải, giữa chiều cao)
-            startX: 10; startY: 10
+            startX:unit ; startY: unit
 
             // Góc trên bên trái
             PathLine { x: 0; y: 0 }
 
             // Góc dưới bên trái
-            PathLine { x: 0; y: 20 }
+            PathLine { x: 0; y: 2*unit }
 
             // Quay lại đỉnh mũi tên
-            PathLine { x: 10; y: 10 }
+            PathLine { x: unit; y: unit }
 
         }
 
 
     }
     Shape {
-        width: 10
-        height: 20
+        width: 1.0/3*parent.width
+        height: 2*width
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
         anchors.leftMargin: 8
@@ -64,16 +66,16 @@ Rectangle{
             fillColor: "white"
 
             // Đỉnh mũi tên (bên trái, giữa)
-            startX: 0; startY: 10
+            startX: 0; startY: unit
 
             // Góc trên bên phải
-            PathLine { x: 10; y: 0 }
+            PathLine { x: unit; y: 0 }
 
             // Góc dưới bên phải
-            PathLine { x: 10; y: 20 }
+            PathLine { x: unit; y: 2*unit }
 
             // Đóng về đỉnh
-            PathLine { x: 0; y: 10 }
+            PathLine { x: 0; y: unit }
         }
     }
     MouseArea{

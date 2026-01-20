@@ -6,6 +6,7 @@ import QGroundControl.Controls
 import QGroundControl.FactControls
 
 RowLayout {
+    id: root
     property string label:                   fact.shortDescription
     property alias  fact:                    _factTextField.fact
     property real   textFieldPreferredWidth: -1
@@ -15,6 +16,7 @@ RowLayout {
     property alias  textField:               _factTextField
 
     spacing: ScreenTools.defaultFontPixelWidth * 2
+    signal updated
 
     QGCLabel {
         Layout.fillWidth:   true
@@ -25,5 +27,8 @@ RowLayout {
     FactTextField {
         id:                     _factTextField
         Layout.preferredWidth:  textFieldPreferredWidth
+        onUpdated: {
+            root.updated()
+        }
     }
 }

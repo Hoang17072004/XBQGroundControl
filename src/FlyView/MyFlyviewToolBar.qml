@@ -10,7 +10,7 @@ Rectangle{
     property bool utmspSliderTrigger
     radius: 10
     color: "transparent"
-    clip: true
+    // clip: true
     // id:     control
     width:  parent.width
     height: ScreenTools.toolbarHeight
@@ -25,13 +25,58 @@ Rectangle{
     function dropMainStatusIndicatorTool() {
         mainStatusIndicator.dropMainStatusIndicator();
     }
+    Rectangle{
+        anchors.left: parent.left
+        // anchors.right: parent.right
+        anchors.top: parent.bottom
+        height: 10
+        width: parent.width*mainWindow.lowestbatterypercent/100.0
+        color: "#45a83c"
+        // Thêm đoạn này vào:
+            Behavior on width {
+                NumberAnimation {
+                    duration: 500       // Thời gian chạy animation (500ms)
+                    easing.type: Easing.InOutQuad // Kiểu chuyển động (mượt ở đầu và cuối)
+                }
+            }
+    }
+    GuidedActionConfirm {
+        anchors.top: parent.bottom
+        anchors.topMargin: 10
+        anchors.horizontalCenter: parent.horizontalCenter
+        id:                         guidedActionConfirm
+        height:                     parent.height
+        // anchors.horizontalCenter:   parent.horizontalCenter
+        guidedController:           control._guidedController
+        guidedValueSlider:          control.guidedValueSlider
+        utmspSliderTrigger:         control.utmspSliderTrigger
+        messageDisplay:             guidedActionMessageDisplay
+        // Rectangle{
+        //     anchors.fill: parent
 
+        // }
+    }
+
+    // Rectangle{
+    //     anchors.top: parent.bottom
+    //     anchors.topMargin: 10
+    //     anchors.horizontalCenter: parent.horizontalCenter
+    //     height: parent.height
+    //     width: guidedActionConfirm.width+20
+    //     // color: "transparent"
+
+    // }
     RowLayout{
+        id:layoutmain
         anchors.fill: parent
         // anchors.margins: 10
         spacing: 0
 
         // height: parent.height
+        // Text{
+        //     text: mainWindow.isflyview?"Co kdkdkd":"Khong dkdkdk"
+        // }
+
         Rectangle{
 
             color: "#532013"
@@ -52,19 +97,7 @@ Rectangle{
 
             }
         }
-        Rectangle{
-            Layout.fillHeight: true
-            Layout.preferredWidth: 100
-            GuidedActionConfirm {
-                id:                         guidedActionConfirm
-                height:                     parent.height
-                anchors.horizontalCenter:   parent.horizontalCenter
-                guidedController:           control._guidedController
-                guidedValueSlider:          control.guidedValueSlider
-                utmspSliderTrigger:         control.utmspSliderTrigger
-                messageDisplay:             guidedActionMessageDisplay
-            }
-        }
+
 
 
         QGCToolBarButton {
@@ -96,155 +129,134 @@ Rectangle{
                 }
             }
 
-            RowLayout{
-                height: parent.height-20
+            RowLayout {
+                height: parent.height - 20
                 width: parent.width
                 anchors.verticalCenter: parent.verticalCenter
-                MainStatusIndicator{
-                    // anchors.left: parent.left
-                    // anchors.leftMargin: 10
+                spacing: 10 // Khoảng cách giữa các item
+
+                MainStatusIndicator {
                     Layout.leftMargin: 10
-                    // Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     pointSize: 12
-                    // color: "white"
-
-                    // text: qsTr("Arm")
-                    // color: "white"
-                    // font.pointSize: 12
-                }
-                // Item{
-                //     Layout.fillWidth: true
-                // }
-
-                Rectangle{
+                    Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.alignment: Qt.AlignRight
-                    // Layout.fillWidth: true
-                    Layout.preferredWidth: Math.max(secondlayout.implicitWidth,control.width*0.5)
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+                FlightModeIndicator {
+                    Layout.fillHeight: true
+                    // height: parent.height
+                    visible: _activeVehicle
+                }
+
+                // Sử dụng một Row hoặc RowLayout để nhóm các indicator từ Repeater
+                Row {
+                    id: indicatorRow
+                    Layout.fillHeight: true
+                    spacing: 20
+                    // FlightModeIndicator {
+                    //     height: parent.height
+                    //     visible: _activeVehicle
+                    // }
+                    Repeater {
+                        model: QGroundControl.corePlugin.toolBarIndicators
+                        Loader {
+                            height: parent.height
+                            // Bỏ Layout.fillWidth: true, để item tự quyết định chiều rộng
+                            source: modelData
+                            visible: item && item.showIndicator
+                        }
+                    }
+
+                    Repeater {
+                        model: _activeVehicle ? _activeVehicle.toolIndicators : []
+                        Loader {
+                            height: parent.height
+                            source: modelData
+                            visible: item && item.showIndicator
+                        }
+                    }
+                    // Text {
+                    //     id: clockText
+                    //     font.pointSize: 20
+
+                    //     Timer {
+                    //         interval: 1000 // 1 giây cập nhật 1 lần
+                    //         running: true
+                    //         repeat: true
+                    //         onTriggered: {
+                    //             clockText.text = Qt.formatDateTime(new Date(), "dddd, dd/MM/yyyy HH:mm:ss")
+                    //         }
+                    //     }
+                    // }
+                }
+                Rectangle{
+                    visible: control.width>700//layoutmain.implicitWidth
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: clocklayout.implicitWidth
                     color: "transparent"
-                    // Layout.margins: 10
+                    Layout.rightMargin: 20
 
+                    // Layout.preferred
 
+                    Timer{
+                        id: timer
+                        interval: 1000
+                        running: true
+                        repeat: true
+                        onTriggered: {
+                            let arr=["Sunday","Monday","Tuesday","Wedesaday","Friday","Thurday","Satureday"]
+                            let months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+                            let data=new Date()
+
+                            let day=data.getDate()
+                            let month=data.getMonth()+1
+                            let year=data.getFullYear()
+                            let weekday=data.getDay()
+                            let hours=data.getHours()
+                            let minutes=data.getMinutes()
+                            hourcomponent.text=hours+":"+minutes
+                            dayofweek.text=arr[weekday]
+                            datecomponent.text=day + " "+months[month]
+
+                        }
+                    }
                     RowLayout{
                         height: parent.height
-                        // anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width
-                        id:secondlayout
+                        id:clocklayout
                         spacing: 10
-                        RowLayout{
-                            Layout.fillHeight: true
-                            spacing: 2
-                            QGCColoredImage{
-                                color: "white"
-                                source: "/res/icons/icon-park-outline_drone.png"
-                                Layout.fillHeight: true
-                                // Layout.margins: 4
-                                Layout.preferredWidth: height
-                                fillMode: Image.PreserveAspectFit
-                            }
+                        Text{
+                            id:hourcomponent
+                            color: "white"
+                            text: "11:30"
+                            font.pointSize: 14
+
+                        }
+                        ColumnLayout{
                             Text{
-                                text: qsTr("Position")
+                                id:dayofweek
                                 color: "white"
+                                text: "Mon"
                                 font.pointSize: 10
-
-                            }
-
-                        }
-                        RowLayout{
-                            Layout.fillHeight: true
-                            Layout.fillWidth: true
-                            spacing: 2
-                            QGCColoredImage{
-                                color: "white"
-                                source: "/res/icons/sattely.png"
-                                Layout.fillHeight: true
-                                Layout.preferredWidth: height
-                                // Layout.margins: 4
-                                fillMode: Image.PreserveAspectFit
-                                Text{
-                                    anchors.top: parent.top
-                                    anchors.right: parent.right
-                                    // anchors.topMargin: 5
-                                    // anchors.rightMargin: 5
-                                    color: "white"
-                                    text: qsTr("18")
-                                    font.pointSize: 8
-                                }
-                            }
-                            QGCColoredImage{
-                                color: "white"
-                                source: "/res/icons/wifi2.png"
-                                Layout.fillHeight: true
-                                Layout.preferredWidth: height
-                                // Layout.margins: 4
-                                fillMode: Image.PreserveAspectFit
-                            }
-                        }
-                        RowLayout{
-                            spacing: 2
-                            Layout.fillHeight: true
-                            Layout.fillWidth: true
-                            QGCColoredImage{
-                                Layout.fillHeight: true
-                                // Layout.margins: 4
-                                Layout.preferredWidth:height
-                                color: "white"
-                                source: "/res/icons/radio.png"
-
-
-                            }
-                            QGCColoredImage{
-                                Layout.fillHeight: true
-                                // Layout.margins: 4
-                                Layout.preferredWidth: height
-                                color: "white"
-                                source: "/res/icons/wifi2.png"
-                            }
-                        }
-                        RowLayout{
-                            spacing: 2
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            QGCColoredImage{
-                                Layout.fillHeight: true
-                                // Layout.margins: 4
-                                Layout.preferredWidth: height
-                                // color: "white"
-                                source: "/res/icons/game-icons_battery-75.png"
                             }
                             Text{
+                                id: datecomponent
                                 color: "white"
+                                text: "15 January"
                                 font.pointSize: 10
-                                text: qsTr("75%")
-                            }
-                        }
-                        RowLayout{
-                            Layout.fillHeight: true
-                            Layout.fillWidth: true
-                            spacing: 4
-                            Text{
-                                text: qsTr("11:30")
-                                font.pointSize: 14
-                                color: "white"
-
-                            }
-                            ColumnLayout{
-                                spacing: 4
-                                Text{
-                                    text: qsTr("Mon")
-                                    font.pointSize: 10
-                                    color: "white"
-                                }
-                                Text{
-                                    text: qsTr("15 January")
-                                    font.pointSize: 10
-                                    color: "white"
-                                }
                             }
                         }
                     }
                 }
+
+
+                // Nếu muốn đẩy các item về bên trái và để khoảng trống bên phải
+                // Item {
+                //     Layout.fillWidth: true
+                // }
             }
         }
     }

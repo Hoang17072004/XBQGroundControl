@@ -201,8 +201,9 @@ Rectangle{
     Component{
         id:notifycomponent
         Rectangle{
+            id: notifyRoot
             width: Math.min(0.5*root.width,280)
-            height: Math.min(0.5*root.parent.width+14,mainnotifylayout.implicitHeight+14)
+            height: Math.min(0.5*root.parent.height+50,mainnotifylayout.implicitHeight+50)
             color: "transparent"
             Rectangle{
                 anchors.fill: parent
@@ -219,14 +220,16 @@ Rectangle{
                 anchors.margins: 10
                 // anchors.rightMargin: 20
                 // clip: true
-                spacing: 10
-                anchors.bottomMargin: 20
+                spacing: 20
+                anchors.bottomMargin: 10
                 Rectangle{
                     width: parent.width
                     Layout.preferredHeight: 30
                     color: ScreenTools.blurgraycolor
                     visible: messageModel.count==0
+
                     // Layout.margins: 10
+
 
                     radius: 10
                     Text{
@@ -238,6 +241,9 @@ Rectangle{
                 }
                 ScrollView{
                     Layout.fillWidth: true
+                    height: notifyRoot.height-50
+                    Layout.fillHeight: true
+
                     // Layout.topMargin: 20
                     // anchors.fill: parent
                     // anchors.topMargin: 10
@@ -250,9 +256,11 @@ Rectangle{
 
                     ListView{
                         id: templayout
+                        implicitHeight: contentHeight
                         width: parent.width
                         model: messageModel
                         anchors.fill: parent
+
                         // anchors.topMargin: 20
                         anchors.margins: 10
                         // anchors.topMargin: 20
@@ -284,7 +292,7 @@ Rectangle{
                                     // Layout.preferredWidth: 4
 
                                     Layout.margins: 8
-                                    Layout.leftMargin: 14
+                                    // Layout.leftMargin: 14
                                     spacing: 6
                                     Rectangle{
                                         height: 30

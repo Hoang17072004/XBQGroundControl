@@ -21,6 +21,11 @@ ApplicationWindow {
 
     property bool   _utmspSendActTrigger
 
+
+    // property alias video1: landing.video1
+    // property alias video2: landing.video2
+
+
     Component.onCompleted: {
         // Start the sequence of first run prompt(s)
         firstRunPromptManager.nextPrompt()
@@ -30,6 +35,7 @@ ApplicationWindow {
     MainWindowSavedState {
         window: mainWindow
     }
+    property bool isflyview: false
 
     QtObject {
         id: firstRunPromptManager
@@ -92,6 +98,83 @@ ApplicationWindow {
     signal vtolTransitionToMRFlightRequest
     signal showPreFlightChecklistIfNeeded
 
+
+   ///myown
+    // property alias video1: flightdisplayviewvideo1
+    // property alias video2: flightdisplayviewvideo2
+    // Component{
+    //     id:flightdisplayviewvideo1
+    //     // Rectangle{
+    //     //     anchors.fill: parent
+    //     //     color:"red"
+    //     // }
+
+    //     FlightDisplayViewVideo{
+
+    //         // Layout.fillWidth: true
+    //         // Layout.fillHeight: true
+    //         noVideoImage: "/res/icons/imagetree.jpg"
+    //         videoobjectname: "videoContent"
+    //         anchors.fill: parent
+    //     }
+    // }
+    // // Loader{
+    // //     sourceComponent:
+    // // }
+
+    // Component{
+    //      id:flightdisplayviewvideo2
+    //     // Rectangle{
+    //     //     anchors.fill:parent
+    //     //     color: "blue"
+    //     // }
+
+    //     FlightDisplayViewVideo{
+    //        anchors.fill: parent
+    //         // Layout.fillWidth: true
+    //         // Layout.fillHeight: true
+    //         noVideoImage: "/res/icons/imagececius.png"
+    //         videoobjectname:"secondvideoContent"
+    //     }
+    // }
+    // onIsflyviewChanged: {
+    //     console.log("change to ",isflyview?"flyview":"landing")
+    //     if (isflyview ) {
+    //         // flyView.pipView.videoLoader1.sourceComponent=undefined
+    //         // flyView.pipView.videoLoader2.sourceComponent=undefined
+    //         landing.videoLoader1.sourceComponent=undefined
+    //         landing.videoLoader2.sourceComponent=undefined
+
+    //         flyView.pipView.videoLoader1.sourceComponent=video1
+    //         flyView.pipView.videoLoader2.sourceComponent=video2
+    //         // landing.videoLoader1.sourceComponent=video1
+    //         // landing.videoLoader2.sourceComponent=video2
+    //     } else {
+    //         flyView.pipView.videoLoader1.sourceComponent=undefined
+    //         flyView.pipView.videoLoader2.sourceComponent=undefined
+    //         // landing.videoLoader1.sourceComponent=undefined
+    //         // landing.videoLoader2.sourceComponent=undefined
+    //         // flyView.pipView.videoLoader1.soureComponent=video1
+    //         // flyView.pipView.videoLoader2.sourceComponent=video2
+    //         landing.videoLoader1.sourceComponent=video1
+    //         landing.videoLoader2.sourceComponent=video2
+    //     }
+    property int lowestbatterypercent:0
+    // }
+
+
+
+    //endmyown
+
+
+
+
+
+
+
+
+
+
     //-------------------------------------------------------------------------
     //-- Global Scope Functions
 
@@ -109,6 +192,7 @@ ApplicationWindow {
         planView.visible = true
         toolDrawer.visible = false
         landing.visible=false
+
     }
 
     function showFlyView() {
@@ -116,6 +200,7 @@ ApplicationWindow {
         planView.visible = false
         toolDrawer.visible = false
         landing.visible=false
+        isflyview=true
     }
     //myown
     function showLanding() {
@@ -123,6 +208,7 @@ ApplicationWindow {
         planView.visible = false
         toolDrawer.visible = false
         landing.visible=true
+        isflyview=false
     }
 
     //endmyown

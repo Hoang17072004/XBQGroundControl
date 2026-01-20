@@ -173,6 +173,23 @@ DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, secondrtspUrl)
     }
     return _secondrtspUrlFact;
 }
+DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, thirdrtspUrl)
+{
+    if (!_thirdrtspUrlFact) {
+        _thirdrtspUrlFact = _createSettingsFact(thirdrtspUrlName);
+        connect(_thirdrtspUrlFact, &Fact::valueChanged, this, &VideoSettings::_configChanged);
+    }
+    return _thirdrtspUrlFact;
+}
+DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, fourthrtspUrl)
+{
+    if (!_fourthrtspUrlFact) {
+        _fourthrtspUrlFact = _createSettingsFact(fourthrtspUrlName);
+        connect(_fourthrtspUrlFact, &Fact::valueChanged, this, &VideoSettings::_configChanged);
+    }
+    return _fourthrtspUrlFact;
+}
+
 
 DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, tcpUrl)
 {

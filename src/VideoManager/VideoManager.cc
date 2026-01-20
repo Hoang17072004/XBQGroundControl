@@ -83,6 +83,10 @@ void VideoManager::init(QQuickWindow *mainWindow)
     (void) connect(_videoSettings->rtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
     //myown
     (void) connect(_videoSettings->secondrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    (void) connect(_videoSettings->thirdrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    (void) connect(_videoSettings->fourthrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+
+
     //endmyown
     (void) connect(_videoSettings->tcpUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
     (void) connect(_videoSettings->aspectRatio(), &Fact::rawValueChanged, this, &VideoManager::aspectRatioChanged);
@@ -113,7 +117,9 @@ void VideoManager::_initAfterQmlIsReady()
     static const QStringList videoStreamList = {
         "videoContent",
         "thermalVideo",
-        "secondvideoContent"
+        "secondvideoContent",
+        "thirdvideoContent",
+        "fourthvideoContent"
     };
     for (const QString &streamName : videoStreamList) {
         VideoReceiver *receiver = QGCCorePlugin::instance()->createVideoReceiver(this);
@@ -528,7 +534,13 @@ bool VideoManager::_updateSettings(VideoReceiver *receiver)
 
         //endmyown
 
-    }else if (source == VideoSettings::videoSourceUDPH265) {
+    } else if (receiver->name()=="thirdvideoContent"){
+        const QString thirdrtspurl=_videoSettings->thirdrtspUrl()->rawValue().toString();
+        settingsChanged|=_updateVideoUri(receiver,thirdrtspurl);
+    } else if (receiver->name()=="fourthvideoContent"){
+        const QString fourthrtspurl=_videoSettings->fourthrtspUrl()->rawValue().toString();
+        settingsChanged|=_updateVideoUri(receiver,fourthrtspurl);
+    }        else if (source == VideoSettings::videoSourceUDPH265) {
         settingsChanged |= _updateVideoUri(receiver, QStringLiteral("udp265://%1").arg(_videoSettings->udpUrl()->rawValue().toString()));
     } else if (source == VideoSettings::videoSourceMPEGTS) {
         settingsChanged |= _updateVideoUri(receiver, QStringLiteral("mpegts://%1").arg(_videoSettings->udpUrl()->rawValue().toString()));

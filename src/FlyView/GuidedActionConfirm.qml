@@ -37,6 +37,12 @@ Item {
             confirmCancelled()
         }
     }
+    Rectangle{
+        anchors.fill: parent
+        id: bkg
+        radius: 6
+        color: "#7e5ce7"
+    }
 
     function show(immediate) {
         if (immediate) {
@@ -82,6 +88,7 @@ Item {
         y:          2
         height:     parent.height - 4
         spacing:    ScreenTools.defaultFontPixelWidth
+        anchors.centerIn: parent
 
         QGCDelayButton {
             text:               control.title

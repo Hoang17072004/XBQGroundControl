@@ -2,11 +2,21 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QGroundControl.Controls
+import QGroundControl
 Rectangle{
     width: layout.preferredWidth
     height: layout.preferredHeight
     color: "red"
     property int imagewidth: 50
+    property var    _settingsManager:               QGroundControl.settingsManager
+    property Fact   _mapTypeFact:       _settingsManager.flightMapSettings.mapType
+    property Fact   _mapProviderFact:   _settingsManager.flightMapSettings.mapProvider
+    property var    _mapEngineManager:              QGroundControl.mapEngineManager
+    // property Fact   _mapTypeFact:       _settingsManager.flightMapSettings.mapType
+    signal opendarkmap()
+
+
+
     RowLayout{
         id:layout
         spacing: 20
@@ -14,6 +24,8 @@ Rectangle{
             Layout.preferredWidth: imagewidth
             Layout.preferredHeight: width
             color: "transparent"
+            id: googlemapbutton
+            property bool isactive: false
             Rectangle{
                 anchors.fill: parent
                 radius: width/2
@@ -26,8 +38,26 @@ Rectangle{
                 anchors.centerIn: parent
                 width: 0.6*imagewidth
                 height: width
-                color: "white"
+                color:googlemapbutton.isactive|| mapgooglemouse.containsMouse?"#2ffbfb":"white"
                 fillMode: Image.PreserveAspectFit
+            }
+            MouseArea{
+                anchors.fill: parent
+                id: mapgooglemouse
+                hoverEnabled: true
+                onClicked: {
+                    console.log("change map clicked")
+                    googlemapbutton.isactive=!googlemapbutton.isactive
+                    if (googlemapbutton.isactive) {
+                        // _mapProviderFact.rawValue = comboBox.textAt(index)
+                        // _mapTypeFact.rawValue = _mapEngineManager.mapTypeList(comboBox.textAt(index))[0]
+                        _mapProviderFact.rawValue = "Google"//comboBox.textAt(index)
+                        _mapTypeFact.rawValue = _mapEngineManager.mapTypeList("Street Map")[0]
+                    } else {
+                        _mapProviderFact.rawValue = "Google"//comboBox.textAt(index)
+                        _mapTypeFact.rawValue = _mapEngineManager.mapTypeList("Satellite")[0]
+                    }
+                }
             }
         }
         Rectangle{
@@ -38,6 +68,7 @@ Rectangle{
                 anchors.fill: parent
                 color: ScreenTools.graycolor
                 radius: width/2
+                opacity: 0.6
             }
 
             ColumnLayout{
@@ -65,6 +96,8 @@ Rectangle{
             Layout.preferredWidth: imagewidth
             Layout.preferredHeight: imagewidth
             color: "transparent"
+            id:smallmapbutton
+            property bool expand:false
             Rectangle{
                anchors.fill: parent
                 color: ScreenTools.graycolor
@@ -75,8 +108,18 @@ Rectangle{
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectFit
                 source: "/res/icons/rada2.svg"
-                color: "white"
+                color: smallmapmouse.containsMouse||smallmapbutton.expand?"#2ffbfb": "white"
 
+
+            }
+            MouseArea{
+                id:smallmapmouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    smallmapbutton.expand=!smallmapbutton.expand
+                    opendarkmap()
+                }
 
             }
         }

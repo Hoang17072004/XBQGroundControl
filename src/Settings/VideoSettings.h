@@ -31,6 +31,9 @@ public:
     DEFINE_SETTINGFACT(forceVideoDecoder)
     //myown
     DEFINE_SETTINGFACT(secondrtspUrl)
+    DEFINE_SETTINGFACT(thirdrtspUrl)
+    DEFINE_SETTINGFACT(fourthrtspUrl)
+
     //endmyown
 
     Q_PROPERTY(bool     streamConfigured        READ streamConfigured       NOTIFY streamConfiguredChanged)

@@ -5,7 +5,8 @@ import QGroundControl
 import QGroundControl.Controls
 Rectangle{
     id: control
-    height: mainlayout.implicitHeight
+    height: mainlayout.implicitHeight//Math.min(mainlayout.implicitHeight,optionheight)
+    property int optionheight:200
     radius: 8
     color: "transparent"
     property var    _activeVehicle:       QGroundControl.multiVehicleManager.activeVehicle
@@ -75,6 +76,7 @@ Rectangle{
                 _lowestBatteryId = _activeVehicle.batteries.get(0).id.rawValue
                 _loweresBatteryValue=_activeVehicle.batteries.get(0).voltage.rawValue
                 _loweresBatteryPercent=_loweresBatteryValue
+                mainWindow.lowestbatterypercent=_loweresBatteryPercent
                 return
             }
 
@@ -100,6 +102,7 @@ Rectangle{
                 }
                 _lowestBatteryId = lowestBatteryId
                 _loweresBatteryValue=lowestBattery.percentRemaining.rawValue
+                mainWindow.lowestbatterypercent=_loweresBatteryPercent
                 _loweresBatteryPercent=_loweresBatteryValue
                 return
             }

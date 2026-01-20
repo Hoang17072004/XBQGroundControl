@@ -11,6 +11,9 @@ Item {
 
     property int    _track_rec_x:       0
     property int    _track_rec_y:       0
+    property alias objectname: videoStreaming.videoobjectname
+    property alias  novideosource: videoStreaming.novideosource
+    property int pipindex: 0
 
     PipState {
         id:         videoPipState
@@ -47,7 +50,7 @@ Item {
         id:             videoStreaming
         anchors.fill:   parent
         useSmallFont:   _root.pipState.state !== _root.pipState.fullState
-        videoobjectname: "haha"
+        videoobjectname: "tempvideoContent"
         visible:        QGroundControl.videoManager.isStreamSource
     }
     //-- UVC Video (USB Camera or Video Device)

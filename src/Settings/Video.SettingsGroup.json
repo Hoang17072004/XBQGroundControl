@@ -31,6 +31,20 @@
     "type": "string",
     "default": ""
 },
+{
+  "name":"thirdrtspUrl",
+    "shortDesc":"India RTSP Url",
+    "longDesc":"RTSP demand and onlytest for my india app sub first",
+    "type": "string",
+    "default": ""
+},
+{
+  "name":"fourthrtspUrl",
+    "shortDesc":"India RTSP Url",
+    "longDesc":"RTSP demand and onlytest for my india app sub second",
+    "type": "string",
+    "default": ""
+},
 
 {
     "name":             "tcpUrl",

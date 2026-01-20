@@ -11,7 +11,7 @@ import QGroundControl.FactControls
 Rectangle {
     id: root
     width:      iconwidth//mainLayout.implicitWidth + (_smallMargins * 2)
-    height:     Math.max(0.5*rootheight,mainLayout.implicitHeight + (_smallMargins * 2))
+    height:     200//Math.max(0.5*rootheight,mainLayout.implicitHeight + (_smallMargins * 2))
     color:      "transparent"//Qt.rgba(qgcPal.window.r, qgcPal.window.g, qgcPal.window.b, 0.5)
     radius:     _margins
     visible:    _camera.capturesVideo || _camera.capturesPhotos || _camera.hasTracking || _camera.hasVideoStream

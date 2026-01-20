@@ -49,6 +49,10 @@ SettingsPage {
             label:                      qsTr("RTSP URL")
             fact:                       _videoSettings.rtspUrl
             visible:                    _isRTSP && _videoSettings.rtspUrl.visible
+            onUpdated: {
+                _videoSettings.thirdrtspUrl.value=_videoSettings.rtspUrl.value
+                console.log("Updated")
+            }
         }
 
         LabelledFactTextField {
@@ -65,6 +69,7 @@ SettingsPage {
             label:                      qsTr("UDP URL")
             fact:                       _videoSettings.udpUrl
             visible:                    _requiresUDPUrl && _videoSettings.udpUrl.visible
+
         }
     }
     SettingsGroupLayout {
@@ -77,6 +82,40 @@ SettingsPage {
             textFieldPreferredWidth:    _urlFieldWidth
             label:                      qsTr("RTSP URL")
             fact:                       _videoSettings.secondrtspUrl
+            visible:                    true//_isRTSP && _videoSettings.rtspUrl.visible
+            onUpdated: {
+                _videoSettings.fourthrtspUrl.value=_videoSettings.secondrtspUrl.value
+                console.log("Updated")
+            }
+        }
+
+
+    }
+    SettingsGroupLayout {
+        Layout.fillWidth:   true
+        heading:            qsTr("Third Connection")
+        visible:            !_videoSourceDisabled && !_videoAutoStreamConfig && (_isTCP || _isRTSP | _requiresUDPUrl)
+
+        LabelledFactTextField {
+            Layout.fillWidth:           true
+            textFieldPreferredWidth:    _urlFieldWidth
+            label:                      qsTr("RTSP URL")
+            fact:                       _videoSettings.thirdrtspUrl
+            visible:                    true//_isRTSP && _videoSettings.rtspUrl.visible
+        }
+
+
+    }
+    SettingsGroupLayout {
+        Layout.fillWidth:   true
+        heading:            qsTr("Fourth Connection")
+        visible:            !_videoSourceDisabled && !_videoAutoStreamConfig && (_isTCP || _isRTSP | _requiresUDPUrl)
+
+        LabelledFactTextField {
+            Layout.fillWidth:           true
+            textFieldPreferredWidth:    _urlFieldWidth
+            label:                      qsTr("RTSP URL")
+            fact:                       _videoSettings.fourthrtspUrl
             visible:                    true//_isRTSP && _videoSettings.rtspUrl.visible
         }
 

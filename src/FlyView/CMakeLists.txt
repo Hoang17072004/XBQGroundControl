@@ -80,4 +80,11 @@ qt_add_qml_module(FlyViewModule
     QML_FILES ChooseMapFlyview.qml
     QML_FILES MyTelemetryValueBar.qml
     QML_FILES FlyviewImageVideoControl.qml
+    QML_FILES MyFlyviewVideo.qml
+    QML_FILES MyFlyviewTopRightColumnLayout.qml
+    QML_FILES MyCustomAltitudeWidget.qml
+    QML_FILES CustomArtificialHorizon.qml
+    QML_FILES SmallMapFlyview.qml
+    QML_FILES VideoPhotoView.qml
+    QML_FILES CustomDarkMapView.qml
 )

@@ -30,6 +30,7 @@ Item {
     property bool   _isMode_NO_CROP:    _fitMode === 3
     //myown
     property string videoobjectname: "videoContent"
+    property alias novideosource:noVideo.source
     //endmyown
 
     function getWidth() {

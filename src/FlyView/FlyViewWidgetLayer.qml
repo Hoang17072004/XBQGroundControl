@@ -17,6 +17,8 @@ import QGroundControl.FlightMap
 Item {
     id: _root
 
+    property var planMasterController
+
     property var    parentToolInsets
     property var    totalToolInsets:        _totalToolInsets
     property var    mapControl
@@ -35,6 +37,7 @@ Item {
     property real   _layoutMargin:          ScreenTools.defaultFontPixelWidth * 0.75
     property bool   _layoutSpacing:         ScreenTools.defaultFontPixelWidth
     property bool   _showSingleVehicleUI:   true
+    property alias _smallmap: smallmap
 
     QGCToolInsets {
         id:                     _totalToolInsets
@@ -68,14 +71,16 @@ Item {
         id:                 topRightColumnLayout
         anchors.top:        parent.top
         anchors.right:      parent.right
-        spacing:            _layoutSpacing
-        visible:           true//!topRightPanel.visible
+        anchors.rightMargin: 30
+        // spacing:            _layoutSpacing
+        // visible:           true//!topRightPanel.visible
         anchors.verticalCenter: parent.verticalCenter
 
         property real topEdgeRightInset:    childrenRect.height + _layoutMargin
         property real rightEdgeTopInset:    width + _layoutMargin
         property real rightEdgeCenterInset: rightEdgeTopInset
-        rootheight: _root.height
+        rootheight: Math.min(_root.height*0.3,400)
+        visible: rightarrow.expand
     }
 
     FlyViewBottomRightRowLayout {
@@ -116,10 +121,10 @@ Item {
         property bool leftHandedMode:          QGroundControl.settingsManager.appSettings.virtualJoystickLeftHandedMode.rawValue
         property bool _virtualJoystickEnabled: QGroundControl.settingsManager.appSettings.virtualJoystick.rawValue
         property real bottomEdgeRightInset:    parent.height-y
-        property var  _pipViewMargin:          _pipView.visible ? parentToolInsets.bottomEdgeLeftInset + ScreenTools.defaultFontPixelHeight * 2 :
-                                               bottomRightRowLayout.height + ScreenTools.defaultFontPixelHeight * 1.5
+        property var  _pipViewMargin:          5//_pipView.visible ? parentToolInsets.bottomEdgeLeftInset + ScreenTools.defaultFontPixelHeight * 2 :
+                                               //bottomRightRowLayout.height + ScreenTools.defaultFontPixelHeight * 1.5
 
-        property var  bottomLoaderMargin:      _pipViewMargin >= parent.height / 2 ? parent.height / 2 : _pipViewMargin
+        property var  bottomLoaderMargin:      5//_pipViewMargin >= parent.height / 2 ? parent.height / 2 : _pipViewMargin
 
         // Width is difficult to access directly hence this hack which may not work in all circumstances
         property real leftEdgeBottomInset:  visible ? bottomEdgeLeftInset + width/18 - ScreenTools.defaultFontPixelHeight*2 : 0
@@ -229,12 +234,35 @@ Item {
         anchors.bottom: parent.bottom//mapControl.bottom
         anchors.bottomMargin: 20
     }
-    Image{
+    // Image{
+    //     anchors.centerIn: parent
+    //     source: "/res/icons/target1.svg"
+    //     width: Math.min(0.4*_root.width,300)
+    //     height: Math.min(0.3*_root.height,100)
+    //     fillMode: Image.PreserveAspectFit
+    //     // rotation: 180
+    // }
+    MyCustomAltitudeWidget{
+        size: Math.min(140,parent.height*0.3)
         anchors.centerIn: parent
-        source: "/res/icons/target1.svg"
-        Layout.preferredWidth: Math.min(0.4*_root.width,300)
-        Layout.preferredHeight: Math.min(0.3*_root.height,100)
-        fillMode: Image.PreserveAspectFit
-        // rotation: 180
     }
+    ArrowMapFlyview{
+        id: rightarrow
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.rightMargin: 0
+        expand: smallmap.visible?false:true
+    }
+    SmallMapFlyview{
+        id:smallmap
+        anchors.right: parent.right
+        anchors.rightMargin: 20
+        anchors.verticalCenter: parent.verticalCenter
+        visible: false
+
+        // width: 400
+        // height: 600
+        // anchors.centerIn: parent
+    }
+
 }

@@ -17,6 +17,7 @@ FlightMap {
     planView:                   false
     zoomLevel:                  QGroundControl.flightMapZoom
     center:                     QGroundControl.flightMapPosition
+    property var mainwindow
 
     property Item   pipView
     property Item   pipState:                   _pipState
@@ -38,6 +39,7 @@ FlightMap {
     property bool   _disableVehicleTracking:    false
     property bool   _keepVehicleCentered:       pipMode ? true : false
     property bool   _saveZoomLevelSetting:      true
+    property int pipindex: 0
 
     function _adjustMapZoomForPipMode() {
         _saveZoomLevelSetting = false
