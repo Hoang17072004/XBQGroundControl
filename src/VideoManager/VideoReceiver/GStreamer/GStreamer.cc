@@ -202,6 +202,7 @@ void _setGstEnvVars()
     const QString libexecDir = QDir(binDir).filePath("../libexec");
     const QString scanner = QDir(libexecDir).filePath("gstreamer-1.0/gst-plugin-scanner");
     const QString ptp = QDir(libexecDir).filePath("gstreamer-1.0/gst-ptp-helper");
+    const QString pluginPath = QCoreApplication::applicationDirPath() + "/gstreamer-1.0";
 
     if (QFileInfo::exists(pluginDir)) {
         qputenv("GST_REGISTRY_REUSE_PLUGIN_SCANNER", "no");
@@ -214,6 +215,13 @@ void _setGstEnvVars()
         qputenv("GST_PLUGIN_SYSTEM_PATH", pluginDir.toUtf8().constData());
         qputenv("GST_PLUGIN_PATH_1_0", pluginDir.toUtf8().constData());
         qputenv("GST_PLUGIN_PATH", pluginDir.toUtf8().constData());
+    } else if (QDir(pluginPath).exists()) {
+        //myown
+        qputenv("GST_PLUGIN_PATH", pluginPath.toLocal8Bit());
+        qDebug() << "Using bundled GStreamer plugins at:" << pluginPath;
+    } else {
+        qDebug() << "Bundled plugins not found, using system default GStreamer.";
+        //endmyown
     }
 #endif
 }

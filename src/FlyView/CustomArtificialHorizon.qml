@@ -64,5 +64,6 @@ Item {
                 origin.y: artificialHorizon.height / 2
                 angle:    -rollAngle
             }]
+
     }
 }

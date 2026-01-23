@@ -5,8 +5,8 @@ import QGroundControl
 import QGroundControl.Controls
 Rectangle {
     color: "black"
-    // property alias video1: flightdisplayviewvideo1
-    // property alias video2: flightdisplayviewvideo2
+    property alias video1: flightdisplayviewvideo1
+    property alias video2: flightdisplayviewvideo2
     // property alias _bodylayout: bodylayout
     id: root
     // property alias videoLoader1: _videoLoader1
@@ -58,14 +58,14 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 noVideoImage: "/res/icons/imagetree.jpg"
-                videoobjectname: "thirdvideoContent"
+                videoobjectname: "videoContent"
             }
             FlightDisplayViewVideo{
                 id:flightdisplayviewvideo2
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 noVideoImage: "/res/icons/imagececius.png"
-                videoobjectname:"fourthvideoContent"
+                videoobjectname:"secondvideoContent"
             }
         }
         LandingFooter{

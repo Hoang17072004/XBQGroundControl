@@ -345,4 +345,18 @@ include(Install)
 # Build Summary
 # ============================================================================
 
+#myown
+#myown
+if(ANDROID)
+    message(STATUS "QGC: Applying Standard Android Video Linker Fixes")
+    target_link_libraries(${CMAKE_PROJECT_NAME}
+        PUBLIC
+        log android z jnigraphics m
+    )
+    # Giữ lại cờ này để phòng hờ các thư viện hệ thống khác
+    target_link_options(${CMAKE_PROJECT_NAME} PRIVATE "-Wl,--allow-shlib-undefined")
+endif()
+#endmyown
+#endmyown
+
 include(PrintSummary)

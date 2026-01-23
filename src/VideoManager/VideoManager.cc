@@ -83,8 +83,8 @@ void VideoManager::init(QQuickWindow *mainWindow)
     (void) connect(_videoSettings->rtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
     //myown
     (void) connect(_videoSettings->secondrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
-    (void) connect(_videoSettings->thirdrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
-    (void) connect(_videoSettings->fourthrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    // (void) connect(_videoSettings->thirdrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
+    // (void) connect(_videoSettings->fourthrtspUrl(), &Fact::rawValueChanged, this, &VideoManager::_videoSourceChanged);
 
 
     //endmyown
@@ -117,9 +117,8 @@ void VideoManager::_initAfterQmlIsReady()
     static const QStringList videoStreamList = {
         "videoContent",
         "thermalVideo",
-        "secondvideoContent",
-        "thirdvideoContent",
-        "fourthvideoContent"
+        "secondvideoContent"
+
     };
     for (const QString &streamName : videoStreamList) {
         VideoReceiver *receiver = QGCCorePlugin::instance()->createVideoReceiver(this);
@@ -131,6 +130,13 @@ void VideoManager::_initAfterQmlIsReady()
         _initVideoReceiver(receiver, _mainWindow);
     }
 }
+//myown
+// void VideoManager::reloadAllVideo() {
+//     for (VideoReceiver *receiver: _videoReceivers) {
+//         reloadVideo(receiver,_mainWindow);
+//     }
+// }
+//endmyown
 
 void VideoManager::cleanup()
 {
@@ -485,6 +491,7 @@ bool VideoManager::_updateAutoStream(VideoReceiver *receiver)
 
 bool VideoManager::_updateVideoUri(VideoReceiver *receiver, const QString &uri)
 {
+    qDebug()<<"Change "<<receiver->name()<<" to uri: "<<uri;
     if (!receiver) {
         qCDebug(VideoManagerLog) << "VideoReceiver is NULL";
         return false;
@@ -696,7 +703,175 @@ void VideoManager::_startReceiver(VideoReceiver *receiver)
 
     receiver->start(timeout);
 }
+void VideoManager::reloadVideo(const QString &receivername,int idx) {
+    // if (!widget) return;
 
+    VideoReceiver* receiver = nullptr;
+    int index = -1;
+
+            // 1. Tìm receiver cũ trong danh sách quản lý của VideoManager
+    for (int i = 0; i < _videoReceivers.count(); ++i) {
+        if (_videoReceivers[i]->name() == receivername) {
+            receiver = _videoReceivers[i];
+            index = i;
+            break;
+        }
+    }
+
+    if (receiver) {
+        qDebug() << "Reloading Receiver:" << receivername << "on new widget";
+
+                // 2. Dừng ngay việc giải mã và dừng pipeline GStreamer
+        receiver->stopDecoding();
+        receiver->stop();
+
+                // 3. QUAN TRỌNG: Ngắt toàn bộ các kết nối Signal/Slot cũ
+                // để các lambda trong _initVideoReceiver cũ không bị gọi chồng chéo
+        receiver->disconnect();
+
+                // 4. Gỡ khỏi danh sách tạm thời để tránh lỗi "already initialized"
+        // _videoReceivers.removeAt(index);
+
+                // 5. Làm sạch Sink cũ
+        if (receiver->sink()) {
+            receiver->setSink(nullptr);
+        }
+
+                // 6. Gán widget mới và đồng bộ ObjectName (để findChild bên trong _init chạy đúng)
+        // widget->setObjectName(receivername);
+        // receiver->setWidget(widget);
+
+                // 7. Gọi lại hàm Init gốc của QGC
+                // Hàm này sẽ thiết lập lại toàn bộ Signal/Slot mới và gọi _startReceiver
+        _initVideoReceiver1(receiver, _mainWindow,idx);
+
+        qDebug() << "Reload Video Process Triggered for" << receivername;
+    }
+}
+//myown
+void VideoManager::_initVideoReceiver1(VideoReceiver *receiver, QQuickWindow *window,int idx){
+    // Tìm tất cả các item có objectName trùng với receiver->name()
+    QList<QQuickItem*> widgets = window->findChildren<QQuickItem*>(receiver->name());
+
+    if (widgets.count() < idx+1) {
+        qCCritical(VideoManagerLog) << "Không tìm thấy đủ 2 widget cho" << receiver->name();
+        return;
+        // Xử lý fallback lấy cái đầu tiên nếu chỉ có 1
+    }
+
+            // Giả sử bạn muốn lấy cái thứ 2 (index 1)
+    QQuickItem* widget = widgets.at(idx);//(widgets.count() >= 2) ? widgets.at(1) : (widgets.isEmpty() ? nullptr : widgets.at(0));
+    if (!widget) {
+        qCCritical(VideoManagerLog) << "stream widget not found" << receiver->name();
+    }
+    receiver->setWidget(widget);
+
+    void *sink = QGCCorePlugin::instance()->createVideoSink(receiver->widget(), receiver);
+    if (!sink) {
+        qCCritical(VideoManagerLog) << "createVideoSink() failed" << receiver->name();
+    }
+    receiver->setSink(sink);
+
+    (void) connect(receiver, &VideoReceiver::onStartComplete, this, [this, receiver](VideoReceiver::STATUS status) {
+        if (!receiver) {
+            return;
+        }
+
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "Start complete, status:" << status;
+        switch (status) {
+            case VideoReceiver::STATUS_OK:
+                receiver->setStarted(true);
+                if (receiver->sink()) {
+                    receiver->startDecoding(receiver->sink());
+                }
+                break;
+            case VideoReceiver::STATUS_INVALID_URL:
+            case VideoReceiver::STATUS_INVALID_STATE:
+                break;
+            default:
+                _restartVideo(receiver);
+                break;
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::onStopComplete, this, [this, receiver](VideoReceiver::STATUS status) {
+        qCDebug(VideoManagerLog) << "Stop complete" << receiver->name() << receiver->uri()  << ", status:" << status;
+        receiver->setStarted(false);
+        if (status == VideoReceiver::STATUS_INVALID_URL) {
+            qCDebug(VideoManagerLog) << "Invalid video URL. Not restarting";
+        } else {
+            QTimer::singleShot(1000, receiver, [this, receiver]() {
+                qCDebug(VideoManagerLog) << "Restarting video receiver" << receiver->name() << receiver->uri();
+                _startReceiver(receiver);
+            });
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::streamingChanged, this, [this, receiver](bool active) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "streaming changed, active:" << (active ? "yes" : "no");
+        if (!receiver->isThermal()) {
+            _streaming = active;
+            emit streamingChanged();
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::decodingChanged, this, [this, receiver](bool active) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "decoding changed, active:" << (active ? "yes" : "no");
+        if (!receiver->isThermal()) {
+            _decoding = active;
+            emit decodingChanged();
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::recordingChanged, this, [this, receiver](bool active) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "recording changed, active:" << (active ? "yes" : "no");
+        if (!receiver->isThermal()) {
+            _recording = active;
+            if (!active) {
+                _subtitleWriter->stopCapturingTelemetry();
+            }
+            emit recordingChanged(_recording);
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::recordingStarted, this, [this, receiver](const QString &filename) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "recording started";
+        if (!receiver->isThermal()) {
+            _subtitleWriter->startCapturingTelemetry(filename, videoSize());
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::videoSizeChanged, this, [this, receiver](QSize size) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "resized. New resolution:" << size.width() << "x" << size.height();
+        if (!receiver->isThermal()) {
+            _videoSize = size;
+            emit videoSizeChanged();
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::onTakeScreenshotComplete, this, [receiver](VideoReceiver::STATUS status) {
+        if (status == VideoReceiver::STATUS_OK) {
+            qCDebug(VideoManagerLog) << "Video" << receiver->name() << "screenshot taken";
+        } else {
+            qCWarning(VideoManagerLog) << "Video" << receiver->name() << "screenshot failed";
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::videoStreamInfoChanged, this, [this, receiver]() {
+        const QGCVideoStreamInfo *videoStreamInfo = receiver->videoStreamInfo();
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "stream info:" << (videoStreamInfo ? "received" : "lost");
+
+        (void) _updateAutoStream(receiver);
+    });
+
+    (void) _updateSettings(receiver);
+
+    _videoReceivers.append(receiver);
+
+    if (hasVideo()) {
+        _startReceiver(receiver);
+    }
+}
 void VideoManager::_initVideoReceiver(VideoReceiver *receiver, QQuickWindow *window)
 {
     if (_videoReceivers.contains(receiver)) {

@@ -260,6 +260,9 @@ void Vehicle::_commonInit(LinkInterface* link)
 
     connect(_missionManager, &MissionManager::sendComplete,             _trajectoryPoints, &TrajectoryPoints::clear);
     connect(_missionManager, &MissionManager::newMissionItemsAvailable, _trajectoryPoints, &TrajectoryPoints::clear);
+    //myown
+    connect(_missionManager,&MissionManager::currentIndexChanged,this,&Vehicle::_setMissionCurrentItem);
+    //endmyown
 
     _standardModes                  = new StandardModes                 (this, this);
     _componentInformationManager    = new ComponentInformationManager   (this, this);
@@ -4311,3 +4314,21 @@ const QVariantList &Vehicle::staticCameraList() const
 }
 
 /*---------------------------------------------------------------------------*/
+
+int Vehicle::missionCurrentItem() const
+{
+    return m_missionCurrentItem;
+}
+
+void Vehicle::setMissionCurrentItem(int newMissionCurrentItem)
+{
+    if (m_missionCurrentItem == newMissionCurrentItem)
+        return;
+    m_missionCurrentItem = newMissionCurrentItem;
+    emit missionCurrentItemChanged();
+}
+void Vehicle::_setMissionCurrentItem()
+{
+    const int currentIndex = _missionManager->currentIndex();
+    setMissionCurrentItem(currentIndex);
+}

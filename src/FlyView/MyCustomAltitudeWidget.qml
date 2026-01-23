@@ -22,7 +22,7 @@ Item {
     id: root
 
     property bool showPitch:    true
-    property var  vehicle:      null
+    property var  vehicle:      QGroundControl.multiVehicleManager.activeVehicle
     property real size
     property bool showHeading:  false
 
@@ -91,12 +91,13 @@ Item {
         //-- Pitch
         QGCPitchIndicator {
             id:                 pitchWidget
-            visible:            root.showPitch
+            visible:           root.showPitch
             size:               root.size //* 0.5
             anchors.verticalCenter: parent.verticalCenter
             pitchAngle:         _pitchAngle
             rollAngle:          _rollAngle
             color:              Qt.rgba(0,0,0,0)
+
             // visible: false
         }
         //----------------------------------------------------
@@ -127,25 +128,37 @@ Item {
         source:         instrument
         maskSource:     mask
     }
-    Image{
-        anchors.verticalCenter: parent.verticalCenter
-        source: "/res/icons/angle1.png"
-        height: parent.height
-        width: height
-        fillMode: Image.PreserveAspectFit
-        anchors.right: parent.left
-        // rotation: 180
+    Item{
+        anchors.fill: parent
+        Image{
+            anchors.verticalCenter: parent.verticalCenter
+            source: "/res/icons/angle1.png"
+            height: parent.height
+            width: height
+            fillMode: Image.PreserveAspectFit
+            anchors.right: parent.left
+            // rotation: 180
+        }
+
+        Image{
+            anchors.verticalCenter: parent.verticalCenter
+            source: "/res/icons/angle2.png"
+            // rotation: 0
+            height: parent.height
+            width: height
+            fillMode: Image.PreserveAspectFit
+            anchors.left: parent.right
+        }
+        transform: [
+                Rotation {
+                    origin.x: width  / 2
+                    origin.y: height / 2
+                    angle:    -_rollAngle
+                    }
+            ]
     }
 
-    Image{
-        anchors.verticalCenter: parent.verticalCenter
-        source: "/res/icons/angle2.png"
-        // rotation: 0
-        height: parent.height
-        width: height
-        fillMode: Image.PreserveAspectFit
-        anchors.left: parent.right
-    }
+
 
 
     Rectangle {

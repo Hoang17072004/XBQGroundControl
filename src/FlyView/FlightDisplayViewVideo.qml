@@ -31,6 +31,7 @@ Item {
     //myown
     property string videoobjectname: "videoContent"
     property alias novideosource:noVideo.source
+    property alias _videoContent: videoLoader.item
     //endmyown
 
     function getWidth() {

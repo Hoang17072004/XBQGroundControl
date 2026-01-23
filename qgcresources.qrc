@@ -153,5 +153,11 @@
         <file>res/icons/curcle.png</file>
         <file>res/icons/angle1.png</file>
         <file>res/icons/angle2.png</file>
+        <file>res/icons/camera1.png</file>
+        <file>res/icons/camera2.png</file>
+        <file>res/icons/logo.png</file>
+        <file>res/icons/album.png</file>
+        <file>res/icons/guied.png</file>
+        <file>res/icons/flower.png</file>
     </qresource>
 </RCC>

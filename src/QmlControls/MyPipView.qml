@@ -21,6 +21,8 @@ Item {
     property var mainwindow
     property var arr: [item1,item2,item3]
     height: pipContent1.height
+    property alias video1: firstvideo
+    property alias video2: secondvideo
     // property alias videoLoader1: _videoLoader1
     // property alias videoLoader2: _videoLoader2
     // Text{

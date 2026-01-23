@@ -17,7 +17,7 @@ import QGroundControl.FlightMap
 Item {
     id: _root
 
-    property var planMasterController
+    property alias planMasterController: smallmap.planMasterController
 
     property var    parentToolInsets
     property var    totalToolInsets:        _totalToolInsets
@@ -257,8 +257,10 @@ Item {
         id:smallmap
         anchors.right: parent.right
         anchors.rightMargin: 20
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 20
         visible: false
+
 
         // width: 400
         // height: 600

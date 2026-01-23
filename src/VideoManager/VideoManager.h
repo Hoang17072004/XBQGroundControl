@@ -55,6 +55,10 @@ public:
     Q_INVOKABLE void startVideo();
     Q_INVOKABLE void stopRecording();
     Q_INVOKABLE void stopVideo();
+    //myown
+    // Q_INVOKABLE void reloadAllVideo();
+    Q_INVOKABLE void reloadVideo(const QString &receivername,int index);
+    //endmyown
 
     void init(QQuickWindow *mainWindow);
     void cleanup();
@@ -103,6 +107,9 @@ private slots:
 private:
     void _initAfterQmlIsReady();
     void _initVideoReceiver(VideoReceiver *receiver, QQuickWindow *window);
+    //myown
+    void _initVideoReceiver1(VideoReceiver *receiver, QQuickWindow *window,int idx);
+    //endmyown
     bool _updateAutoStream(VideoReceiver *receiver);
     bool _updateUVC(VideoReceiver *receiver);
     bool _updateSettings(VideoReceiver *receiver);

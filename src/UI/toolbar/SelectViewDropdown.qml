@@ -110,6 +110,32 @@ ToolIndicatorPage {
                     }
                 }
             }
+            SubMenuButton{
+                id: photovideoButton
+                implicitHeight: root._toolButtonHeight
+                Layout.fillWidth: true
+                text: qsTr("Camera")
+                imageResource: "/res/icons/camera2.png"
+                onClicked: {
+                    if (mainWindow.allowViewSwitch()) {
+                        mainWindow.closeIndicatorDrawer()
+                        mainWindow.showVideoPhoto()
+                    }
+                }
+            }
+            SubMenuButton{
+                id: welcomebutton
+                implicitHeight: root._toolButtonHeight
+                Layout.fillWidth: true
+                text: qsTr("Welcome")
+                imageResource: "/res/icons/guied.png"
+                onClicked: {
+                    if (mainWindow.allowViewSwitch()) {
+                        mainWindow.closeIndicatorDrawer()
+                        mainWindow.showWelcome()
+                    }
+                }
+            }
 
             ColumnLayout {
                 id: versionColumnLayout

@@ -277,6 +277,12 @@ public:
 
     Q_PROPERTY(bool     mavlinkSigning              READ mavlinkSigning             NOTIFY mavlinkSigningChanged)
 
+
+    //myown
+    Q_PROPERTY(int missionCurrentItem READ missionCurrentItem WRITE setMissionCurrentItem NOTIFY missionCurrentItemChanged )
+    //endmyown
+
+
     /// Resets link status counters
     Q_INVOKABLE void resetCounters  ();
 
@@ -917,6 +923,9 @@ private slots:
     void _doSetHomeTerrainReceived          (bool success, QList<double> heights);
     void _updateAltAboveTerrain             ();
     void _altitudeAboveTerrainReceived      (bool sucess, QList<double> heights);
+    //myown
+    void _setMissionCurrentItem();
+    //end
 
 private:
 
@@ -1431,14 +1440,20 @@ public:
     QGCCameraManager *cameraManager() { return _cameraManager; }
     const QVariantList &staticCameraList() const;
 
-signals:
+    int missionCurrentItem() const;
+    void setMissionCurrentItem(int newMissionCurrentItem);
+
+   signals:
     void cameraManagerChanged();
 
-private:
+    void missionCurrentItemChanged();
+
+   private:
     void _createCameraManager();
 
     QGCCameraManager *_cameraManager = nullptr;
 
 /*---------------------------------------------------------------------------*/
+    int m_missionCurrentItem;
 };
 Q_DECLARE_METATYPE(Vehicle::MavCmdResultFailureCode_t)

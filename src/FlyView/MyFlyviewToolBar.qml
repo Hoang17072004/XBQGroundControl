@@ -21,6 +21,11 @@ Rectangle{
     property color  _mainStatusBGColor: qgcPal.brandingPurple
     property real   _leftRightMargin:   ScreenTools.defaultFontPixelWidth * 0.75
     property var    _guidedController:  globals.guidedControllerFlyView
+
+
+    // property int _currentMissionIndex : _activeVehicle?_activeVehicle.missionCurrentItem:-1
+    // property var    _currentMissionItem:       _currentMissionIndex!=-1?  _planMasterController.missionController.visualItems.get(_currentMissionIndex):null
+    //end
     // property int imageheight
     function dropMainStatusIndicatorTool() {
         mainStatusIndicator.dropMainStatusIndicator();

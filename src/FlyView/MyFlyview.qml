@@ -26,6 +26,8 @@ Item {
     // Properties of UTM adapter
     property bool utmspSendActTrigger: false
     // property rect _centerViewport: Qt.rect(0, 0, width, height)
+    property alias video1: mypipview.video1
+    property alias video2: mypipview.video2
 
     PlanMasterController {
         id:                     _planController

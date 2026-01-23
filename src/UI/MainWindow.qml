@@ -35,7 +35,7 @@ ApplicationWindow {
     MainWindowSavedState {
         window: mainWindow
     }
-    property bool isflyview: false
+    property bool isflyview: true
 
     QtObject {
         id: firstRunPromptManager
@@ -162,7 +162,22 @@ ApplicationWindow {
     property int lowestbatterypercent:0
     // }
 
+    onIsflyviewChanged: {
+        if (!isflyview){
+            console.log("Change to Landing")
 
+            QGroundControl.videoManager.reloadVideo("videoContent",1)
+            QGroundControl.videoManager.reloadVideo("secondvideoContent",1)
+
+
+        } else {
+            console.log("Change to Flyview")
+            QGroundControl.videoManager.reloadVideo("videoContent",0)
+            QGroundControl.videoManager.reloadVideo("secondvideoContent",0)
+        }
+
+
+    }
 
     //endmyown
 
@@ -200,6 +215,8 @@ ApplicationWindow {
         planView.visible = false
         toolDrawer.visible = false
         landing.visible=false
+        videophotoview.visible=false
+        welcome.visible=false
         isflyview=true
     }
     //myown
@@ -208,6 +225,26 @@ ApplicationWindow {
         planView.visible = false
         toolDrawer.visible = false
         landing.visible=true
+        videophotoview.visible=false
+        welcome.visible=false
+        isflyview=false
+    }
+    function showVideoPhoto() {
+        flyView.visible = false
+        planView.visible = false
+        toolDrawer.visible = false
+        landing.visible=false
+        videophotoview.visible=true
+        welcome.visible=false
+        isflyview=false
+    }
+    function showWelcome() {
+        flyView.visible = false
+        planView.visible = false
+        toolDrawer.visible = false
+        landing.visible=false
+        videophotoview.visible=false
+        welcome.visible=true
         isflyview=false
     }
 
@@ -357,6 +394,16 @@ ApplicationWindow {
     }
     Landing{
         id: landing
+        anchors.fill: parent
+        visible:false
+    }
+    VideoPhotoView{
+        id: videophotoview
+        anchors.fill: parent
+        visible: false
+    }
+    Welcome{
+        id:welcome
         anchors.fill: parent
         visible:false
     }

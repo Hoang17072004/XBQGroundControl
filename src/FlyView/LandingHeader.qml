@@ -174,6 +174,9 @@ Rectangle{
                 Layout.fillHeight: true
                 Layout.preferredWidth: height
                 icon.source: "/res/icons/video.png"
+                onClicked: {
+                    mainWindow.showVideoPhoto()
+                }
             }
             LandingHeaderButton{
                 Layout.fillHeight: true

@@ -87,4 +87,6 @@ qt_add_qml_module(FlyViewModule
     QML_FILES SmallMapFlyview.qml
     QML_FILES VideoPhotoView.qml
     QML_FILES CustomDarkMapView.qml
+    QML_FILES PhotoVideoPageHeader.qml
+    QML_FILES Welcome.qml
 )
