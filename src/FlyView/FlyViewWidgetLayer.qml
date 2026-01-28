@@ -80,7 +80,7 @@ Item {
         property real rightEdgeTopInset:    width + _layoutMargin
         property real rightEdgeCenterInset: rightEdgeTopInset
         rootheight: Math.min(_root.height*0.3,400)
-        visible: rightarrow.expand
+        visible: true//rightarrow.expand
     }
 
     FlyViewBottomRightRowLayout {

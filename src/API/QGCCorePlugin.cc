@@ -263,6 +263,18 @@ QQmlApplicationEngine *QGCCorePlugin::createQmlApplicationEngine(QObject *parent
 void QGCCorePlugin::createRootWindow(QQmlApplicationEngine *qmlEngine)
 {
     qmlEngine->load(QUrl(QStringLiteral("qrc:/qml/QGroundControl/MainWindow.qml")));
+// --- THÊM ĐOẠN NÀY ĐỂ ÉP FULLSCREEN TRÊN ANDROID ---
+#ifdef Q_OS_ANDROID
+    if (!qmlEngine->rootObjects().isEmpty()) {
+        QObject *rootObject = qmlEngine->rootObjects().first();
+        QWindow *window = qobject_cast<QWindow *>(rootObject);
+        if (window) {
+            qCDebug(QGCCorePluginLog) << "Ép cửa sổ chính sang chế độ FullScreen";
+            window->showFullScreen();
+        }
+    }
+#endif
+    // --------------------------------------------------
 }
 
 VideoReceiver *QGCCorePlugin::createVideoReceiver(QObject *parent)

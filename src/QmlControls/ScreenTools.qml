@@ -75,12 +75,13 @@ Item {
             return QGroundControl.corePlugin.options.devicePixelDensity
         }
         //-- Android is rather unreliable
-        if(isAndroid) {
-            // Lets assume it's unlikely you have a tablet over 300mm wide
-            if((Screen.width / Screen.pixelDensity) > 300) {
-                return Screen.pixelDensity * 2
-            }
-        }
+        //bỏ check thử
+        // if(isAndroid) {
+        //     // Lets assume it's unlikely you have a tablet over 300mm wide
+        //     if((Screen.width / Screen.pixelDensity) > 300) {
+        //         return Screen.pixelDensity * 2
+        //     }
+        // }
         //-- Let's use what the system tells us
         return Screen.pixelDensity
     }
@@ -88,8 +89,8 @@ Item {
     // These properties allow us to create simulated mobile sizing for a desktop build.
     // This makes testing the UI for smaller mobile sizing much easier.
     // The 731x411 size is the size of the Herelink screen which is our target lower bound
-    property real screenWidth:  ScreenToolsController.fakeMobile ? 731 : Screen.width
-    property real screenHeight: ScreenToolsController.fakeMobile ? 411 : Screen.height
+    property real screenWidth:  Screen.width//ScreenToolsController.fakeMobile ? 731 : Screen.width
+    property real screenHeight: Screen.height//ScreenToolsController.fakeMobile ? 411 : Screen.height
 
     property bool isAndroid:                        ScreenToolsController.isAndroid
     property bool isiOS:                            ScreenToolsController.isiOS

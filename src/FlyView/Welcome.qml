@@ -103,20 +103,24 @@ Rectangle{
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         anchors.bottomMargin: 20
-        anchors.rightMargin: 20
+        anchors.rightMargin: 40
+        implicitWidth: 80
+        implicitHeight: 40
         contentItem: Text{
-            anchors.centerIn: parent
+            // anchors.centerIn: parent
             color:"white"
             font.pointSize: 12
             text: qsTr("Go Fly")
             horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            // anchors.centerIn: parent
         }
         background: Rectangle{
             color: ScreenTools.blurgraycolor
             radius:10
-            width: 80
-            height: 40
+            anchors.fill: parent
+            // width: 80
+            // height: 40
         }
         onClicked:{
             mainWindow.showFlyView()

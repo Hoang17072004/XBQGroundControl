@@ -17,9 +17,13 @@ ApplicationWindow {
     id:         mainWindow
     visible:    true
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
-    flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
-
+    flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)//| Qt.MaximizeUsingFullscreenGeometryHint
+    // flags: Qt.Window | Qt.MaximizeUsingFullscreenGeometryHint | Qt.FramelessWindowHint
+    // flags:      Qt.Window | Qt.FramelessWindowHint | Qt.MaximizeUsingFullscreenGeometryHint
     property bool   _utmspSendActTrigger
+    // width: Screen.width
+    visibility: ScreenTools.isAndroid ? Window.FullScreen : Window.Windowed
+    // height: Screen.height
 
 
     // property alias video1: landing.video1
@@ -28,7 +32,17 @@ ApplicationWindow {
 
     Component.onCompleted: {
         // Start the sequence of first run prompt(s)
+        if (ScreenTools.isAndroid) {
+                    // mainWindow.contentItem.anchors.fill = mainWindow
+            // Ép kích thước nội dung lần cuối
+                        // mainWindow.contentItem.width = Screen.width
+            mainWindow.contentItem.width = Screen.width //+ 12
+                        mainWindow.contentItem.height = Screen.height
+
+                    console.log("DEBUG: Ép tràn màn hình: " + Screen.width + "x" + Screen.height)
+                }
         firstRunPromptManager.nextPrompt()
+
     }
 
     /// Saves main window position and size and re-opens it in the same position and size next time

@@ -357,6 +357,17 @@ if(ANDROID)
     target_link_options(${CMAKE_PROJECT_NAME} PRIVATE "-Wl,--allow-shlib-undefined")
 endif()
 #endmyown
+if (ANDROID)
+    # Tìm đường dẫn đến thư mục GStreamer mà dự án đang dùng
+    # Thường là cpm_modules/gstreamer/...
+
+    # Ép link thêm các thư viện bị thiếu mà lỗi log đã liệt kê
+    target_link_libraries(QGroundControl
+        PUBLIC
+        graphene-1.0
+        jpeg
+    )
+endif()
 #endmyown
 
 include(PrintSummary)

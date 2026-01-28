@@ -172,6 +172,7 @@ Rectangle{
             Layout.alignment: Qt.AlignRight
             LandingHeaderButton{
                 Layout.fillHeight: true
+                Layout.preferredHeight: 40
                 Layout.preferredWidth: height
                 icon.source: "/res/icons/video.png"
                 onClicked: {
@@ -180,6 +181,7 @@ Rectangle{
             }
             LandingHeaderButton{
                 Layout.fillHeight: true
+                Layout.preferredHeight: 40
                 Layout.preferredWidth: height
                 icon.source: "/res/icons/notify.png"
                 onClicked: {
@@ -188,6 +190,7 @@ Rectangle{
             }
             LandingHeaderButton{
                 Layout.fillHeight: true
+                Layout.preferredHeight: 40
                 Layout.preferredWidth: height
                 icon.source: "/res/icons/avata2.png"
                 onClicked: {
