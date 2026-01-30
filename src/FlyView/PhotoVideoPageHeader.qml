@@ -710,6 +710,7 @@ Rectangle{
         Row {
             Layout.fillHeight:  true
             spacing:            ScreenTools.defaultFontPixelWidth / 4
+            Layout.alignment: Qt.AlignHCenter
 
             function getBatteryColor() {
                 switch (battery.chargeState.rawValue) {
@@ -832,9 +833,9 @@ Rectangle{
             QGCLabel {
                 Layout.alignment:       Qt.AlignHCenter
                 font.pointSize:         8//_showBoth ? ScreenTools.defaultFontPointSize : ScreenTools.mediumFontPointSize
-                color:                  qgcPal.windowTransparentText
+                color:                 "white"// qgcPal.windowTransparentText
                 text:                   getBatteryPercentageText()
-
+                // anchors.centerIn: parent
                 visible:                true//_showBoth ||_showVoltage
             }
 

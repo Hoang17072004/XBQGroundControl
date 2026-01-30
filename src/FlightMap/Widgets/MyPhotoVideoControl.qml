@@ -89,6 +89,7 @@ Rectangle {
         Rectangle{
             Layout.fillHeight: true
             Layout.fillWidth: true
+            visible: false
             Rectangle{
                 width: root.iconwidth
                 height: width

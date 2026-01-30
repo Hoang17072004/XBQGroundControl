@@ -128,6 +128,7 @@ Item {
             visible:                !QGroundControl.videoManager.fullScreen
             isViewer3DOpen:         viewer3DWindow.isOpen
             planMasterController:   _planController
+            secondvideoheight: mypipview.secondvideoheight
         }
 
         FlyViewCustomLayer {
@@ -177,7 +178,7 @@ Item {
             anchors.leftMargin: 20
             property bool expand: false
             anchors.bottom:mypipview.top//+60
-            anchors.bottomMargin: 60//mypipview.height+20
+            anchors.bottomMargin:64//mypipview.height+20
             // anchors.bottomMargin: mypipview.top+10//_pipView.bottomEdgeLeftInset
 
             z: QGroundControl.zOrderWidgets + 1

@@ -25,7 +25,7 @@ MyFlightMap {
     property Item   pipState:                   _pipState
     property var    rightPanelWidth
     property var    planMasterController
-    property bool   pipMode:                    false   // true: map is shown in a small pip mode
+    property bool   pipMode:                    true//false   // true: map is shown in a small pip mode
     property var    toolInsets    :   _toolInsets                   // Insets for the center viewport area
 
      property var    _activeVehicle:             QGroundControl.multiVehicleManager.activeVehicle
@@ -279,12 +279,14 @@ MyFlightMap {
 
     // Add the vehicles to the map
     MapItemView {
+        // visible: false
         model: QGroundControl.multiVehicleManager.vehicles
         delegate: VehicleMapItem {
             vehicle:        object
             coordinate:     object.coordinate
             map:            _root
-            size:           pipMode ? ScreenTools.defaultFontPixelHeight : ScreenTools.defaultFontPixelHeight * 3
+            size:          pipMode ? ScreenTools.defaultFontPixelHeight : ScreenTools.defaultFontPixelHeight
+            // size:          _root.height<300 ? ScreenTools.defaultFontPixelHeight : 2*ScreenTools.defaultFontPixelHeight
             z:              QGroundControl.zOrderVehicles
         }
     }
@@ -300,6 +302,7 @@ MyFlightMap {
     }
     // Add ADSB vehicles to the map
     MapItemView {
+        // visible: false
         model: QGroundControl.adsbVehicleManager.adsbVehicles
         delegate: VehicleMapItem {
             coordinate:     object.coordinate
@@ -309,6 +312,7 @@ MyFlightMap {
             alert:          object.alert
             map:            _root
             size:           pipMode ? ScreenTools.defaultFontPixelHeight : ScreenTools.defaultFontPixelHeight * 2.5
+            // size:          _root.height<300 ? ScreenTools.defaultFontPixelHeight : 2*ScreenTools.defaultFontPixelHeight
             z:              QGroundControl.zOrderVehicles
         }
     }

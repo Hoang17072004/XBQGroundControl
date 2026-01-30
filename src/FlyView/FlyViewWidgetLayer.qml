@@ -16,6 +16,7 @@ import QGroundControl.FlightMap
 // This is the ui overlay layer for the widgets/tools for Fly View
 Item {
     id: _root
+    property int secondvideoheight
 
     property alias planMasterController: smallmap.planMasterController
 
@@ -69,17 +70,20 @@ Item {
 
     FlyViewTopRightColumnLayout {
         id:                 topRightColumnLayout
-        anchors.top:        parent.top
+        anchors.bottom: parent.bottom
+
+        anchors.bottomMargin: secondvideoheight+10
         anchors.right:      parent.right
+
         anchors.rightMargin: 30
         // spacing:            _layoutSpacing
         // visible:           true//!topRightPanel.visible
-        anchors.verticalCenter: parent.verticalCenter
+        // anchors.verticalCenter: parent.verticalCenter
 
         property real topEdgeRightInset:    childrenRect.height + _layoutMargin
         property real rightEdgeTopInset:    width + _layoutMargin
         property real rightEdgeCenterInset: rightEdgeTopInset
-        rootheight: Math.min(_root.height*0.3,400)
+        rootheight: Math.min(_root.height*0.5,parent.height-secondvideoheight-10)
         visible: true//rightarrow.expand
     }
 
@@ -256,11 +260,12 @@ Item {
     SmallMapFlyview{
         id:smallmap
         anchors.right: parent.right
-        anchors.rightMargin: 20
+        anchors.rightMargin: 4
         anchors.top: parent.top
-        anchors.topMargin: 20
+        anchors.topMargin: 6
         visible: false
-
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: secondvideoheight+8
 
         // width: 400
         // height: 600

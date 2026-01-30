@@ -532,7 +532,8 @@ Rectangle{
         Row {
             Layout.fillHeight:  true
             spacing:            ScreenTools.defaultFontPixelWidth / 4
-
+            // anchors.centerIn: parent
+            Layout.alignment: Qt.AlignHCenter
             function getBatteryColor() {
                 switch (battery.chargeState.rawValue) {
                     case MAVLink.MAV_BATTERY_CHARGE_STATE_OK:
@@ -652,9 +653,10 @@ Rectangle{
            //      anchors.bottom:         parent.bottom
            //      spacing:                0
             QGCLabel {
+                // anchors.centerIn: parent
                 Layout.alignment:       Qt.AlignHCenter
                 font.pointSize:         8//_showBoth ? ScreenTools.defaultFontPointSize : ScreenTools.mediumFontPointSize
-                color:                  qgcPal.windowTransparentText
+                color:                 "white"// qgcPal.windowTransparentText
                 text:                   getBatteryPercentageText()
 
                 visible:                true//_showBoth ||_showVoltage

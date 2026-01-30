@@ -171,9 +171,10 @@ Item {
                             id:     majorTick
                             width:  _majorTickWidth
                             height: 4
-                            color:  _qgcPal.text
-                            anchors.left: labelmajorTick.right
-                            anchors.leftMargin: 10
+                            color:  "white"//_qgcPal.text
+                            // anchors.left: labelmajorTick.right
+                            // anchors.leftMargin: 10
+                            anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -189,7 +190,7 @@ Item {
                                                           QGroundControl.unitsConversion.appSettingsVerticalDistanceUnitsString
                             font.bold: true
                             font.family: customFont.name
-
+                            color: "white"
                             // font.family:
                         }
                     }
@@ -204,7 +205,7 @@ Item {
                         width:      _minorTickWidth
                         height:     2
                         anchors.right: parent.right
-                        color:      _qgcPal.text
+                        color:      "white"//_qgcPal.text
                         opacity:    0.5//tickValue < _sliderMinVal || tickValue > _sliderMaxVal ? 0.5 : 1
                         visible:    index % 4 !== 0
 
@@ -285,6 +286,7 @@ Item {
                                           QGroundControl.unitsConversion.appSettingsSpeedUnitsString :
                                           QGroundControl.unitsConversion.appSettingsVerticalDistanceUnitsString
             font.family: customFont.name
+            color: "white"
             // visible: false
         }
 

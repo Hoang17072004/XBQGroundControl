@@ -98,7 +98,30 @@ Map {
         target: QGroundControl.settingsManager.flightMapSettings.mapType
         function onRawValueChanged() { updateActiveMapType() }
     }
+    //myown
+    function updateStreetMapType() {
+        var settings =  QGroundControl.settingsManager.flightMapSettings
+        var fullMapName = "Google Street Map"//settings.mapProvider.value + " " + settings.mapType.value
 
+        for (var i = 0; i < _map.supportedMapTypes.length; i++) {
+            if (fullMapName === _map.supportedMapTypes[i].name) {
+                _map.activeMapType = _map.supportedMapTypes[i]
+                return
+            }
+        }
+    }
+    Connections{
+        target: mainWindow
+        function onStreetmapActiveChanged(){
+            if (mainWindow.streetmapActive) {
+                updateStreetMapType()
+            } else {
+                updateActiveMapType()
+            }
+        }
+    }
+
+    //endmyonw
     Connections {
         target: QGroundControl.settingsManager.flightMapSettings.mapProvider
         function onRawValueChanged() { updateActiveMapType() }

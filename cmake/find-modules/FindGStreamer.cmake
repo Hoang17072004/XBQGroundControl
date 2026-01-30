@@ -474,6 +474,15 @@ if(GStreamer_FOUND AND NOT TARGET GStreamer::GStreamer)
 
     # Android-specific link options
     elseif(ANDROID)
+        # --- ĐOẠN THÊM MỚI ĐỂ ÉP LINK ---
+                # Chúng ta trỏ thẳng vào các file .a trong thư mục lib của GStreamer
+                target_link_libraries(GStreamer::GStreamer INTERFACE
+                    "${GSTREAMER_LIB_PATH}/libgraphene-1.0.a"
+                    "${GSTREAMER_LIB_PATH}/libjpeg.a"
+                    "${GSTREAMER_LIB_PATH}/libpng16.a"
+                    "${GSTREAMER_LIB_PATH}/libgstcontroller-1.0.a"
+                )
+                # -------------------------------
         target_link_options(GStreamer::GStreamer INTERFACE "-Wl,-Bsymbolic")
         if(CMAKE_SIZEOF_VOID_P EQUAL 4)
             target_link_options(GStreamer::GStreamer INTERFACE "-Wl,-z,notext")
@@ -502,6 +511,17 @@ if(GStreamer_FOUND AND NOT TARGET GStreamer::GStreamer)
 # Static Plugin Linking (Static Builds Only)
 # ----------------------------------------------------------------------------
     if(GStreamer_USE_STATIC_LIBS)
+        set(GSTREAMER_EXTRA_DEPS
+                gstreamer-base-1.0
+                gstreamer-video-1.0
+                gstreamer-gl-1.0
+                gstreamer-gl-prototypes-1.0
+                gstreamer-rtsp-1.0
+                gstreamer-controller-1.0  # Giải quyết lỗi gst_proxy_control_binding_new
+                graphene-1.0              # Đã thêm ở bước trước
+                jpeg                      # Đã thêm ở bước trước
+                png16                     # Giải quyết lỗi png_...
+            )
         qt_add_library(GStreamer::Plugins INTERFACE IMPORTED)
         target_link_directories(GStreamer::Plugins INTERFACE ${GSTREAMER_PLUGIN_PATH})
 

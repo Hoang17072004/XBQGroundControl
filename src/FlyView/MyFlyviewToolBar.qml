@@ -101,17 +101,23 @@ Rectangle{
 
 
             }
+            MouseArea{
+                anchors.fill: parent
+                onClicked: {
+                          mainWindow.showToolSelectDialog()
+                }
+            }
         }
 
 
 
-        QGCToolBarButton {
-            id:                 qgcButton
-            Layout.fillHeight:  true
-            icon.source:        "/res/QGCLogoFull.svg"
-            logo:               true
-            onClicked:          mainWindow.showToolSelectDialog()
-        }
+        // QGCToolBarButton {
+        //     id:                 qgcButton
+        //     Layout.fillHeight:  true
+        //     icon.source:        "/res/QGCLogoFull.svg"
+        //     logo:               true
+        //     onClicked:          mainWindow.showToolSelectDialog()
+        // }
 
         Rectangle{
             Layout.fillHeight: true
@@ -143,7 +149,7 @@ Rectangle{
                 MainStatusIndicator {
                     Layout.leftMargin: 10
                     Layout.alignment: Qt.AlignVCenter
-                    pointSize: 12
+                    pointSize: 16
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                 }

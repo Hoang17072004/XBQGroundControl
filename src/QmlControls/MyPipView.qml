@@ -22,6 +22,7 @@ Item {
     property var arr: [item1,item2,item3]
     height: pipContent1.height
     property alias video1: firstvideo
+    property alias secondvideoheight: pipContain2.height
     property alias video2: secondvideo
     // property alias videoLoader1: _videoLoader1
     // property alias videoLoader2: _videoLoader2
@@ -51,6 +52,8 @@ Item {
                 item.pipindex=index
                 item.pipState.pipView=(index==0)?pipContent1: pipContent2
                 item.pipState.state=item.pipState.pipState
+                if (index==0) pipContent1._pipOrWindowItem=item;
+                else pipContent2._pipOrWindowItem=item;
                 // item.z= QGroundControl.zOrderWidgets+1000
 
 
@@ -248,7 +251,8 @@ Item {
             visible:        pipContent1._isExpanded && (ScreenTools.isMobile || pipMouseArea1.containsMouse)
             height:         ScreenTools.defaultFontPixelHeight * 2.5
             width:          height
-            MouseArea { anchors.fill: parent; onClicked: _setPipIsExpanded(false) }
+            MouseArea { anchors.fill: parent; onClicked: pipContent1._isExpanded=false//_setPipIsExpanded(false)
+            }
         }
 
         Rectangle {
@@ -266,7 +270,8 @@ Item {
                 source: "qrc:/res/buttonRight.svg"
                 width: parent.width * 0.75; height: width
             }
-            MouseArea { anchors.fill: parent; onClicked: _setPipIsExpanded(true) }
+            MouseArea { anchors.fill: parent; onClicked: pipContent1._isExpanded=true//_setPipIsExpanded(true)
+            }
         }
     }
 
@@ -404,6 +409,7 @@ Item {
             id:      pipResizeIcon2
             source:  "qrc:/qmlimages/pipResize.svg"
             anchors.left: parent.left
+            rotation: -90
             anchors.top:   parent.top
             visible: pipContent2._isExpanded && (ScreenTools.isMobile || pipMouseArea2.containsMouse)
             height:  ScreenTools.defaultFontPixelHeight * 2.5
@@ -436,22 +442,40 @@ Item {
             visible: pipContent2._isExpanded && !ScreenTools.isMobile && pipMouseArea2.containsMouse
             height:  ScreenTools.defaultFontPixelHeight * 2.5
             width:   height
+            rotation: 90
             MouseArea {
                 anchors.fill: parent
                 onClicked: if (pipContent2._pipOrWindowItem) pipContent2._pipOrWindowItem.pipState.state = pipContent2._pipOrWindowItem.pipState.windowState
             }
         }
 
-        Image {
-            id:      hidePIP2
-            source:  "qrc:/qmlimages/pipHide.svg"
-            anchors.right:   parent.right
+        Item {
+            id: hidePIPWrapper
+
+            anchors.right: parent.right
             anchors.bottom: parent.bottom
-            visible:        pipContent2._isExpanded && (ScreenTools.isMobile || pipMouseArea2.containsMouse)
-            height:         ScreenTools.defaultFontPixelHeight * 2.5
-            width:          height
-            MouseArea { anchors.fill: parent; onClicked: _setPipIsExpanded(false) }
+
+            width: ScreenTools.defaultFontPixelHeight * 2.5
+            height: width
+
+            visible: ScreenTools.isMobile || pipMouseArea2.containsMouse
+
+            Image {
+                id: hidePIP2
+                anchors.fill: parent
+
+                source: "qrc:/qmlimages/pipHide.svg"
+
+                rotation: pipContent2._isExpanded ? -90 : 0
+                transformOrigin: Item.Center
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: pipContent2._isExpanded = false
+                }
+            }
         }
+
 
         Rectangle {
             id:      showPip2
@@ -465,9 +489,11 @@ Item {
             Image {
                 anchors.centerIn: parent
                 source: "qrc:/res/buttonRight.svg"
+                rotation: 90
                 width: parent.width * 0.75; height: width
             }
-            MouseArea { anchors.fill: parent; onClicked: _setPipIsExpanded(true) }
+            MouseArea { anchors.fill: parent; onClicked: pipContent2._isExpanded=true// _setPipIsExpanded(true)
+            }
         }
     }
 }

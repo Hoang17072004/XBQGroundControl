@@ -174,6 +174,8 @@ ApplicationWindow {
     //         landing.videoLoader2.sourceComponent=video2
     //     }
     property int lowestbatterypercent:0
+    property bool streetmapActive: false
+    // onStreetmapActiveChanged:
     // }
 
     onIsflyviewChanged: {

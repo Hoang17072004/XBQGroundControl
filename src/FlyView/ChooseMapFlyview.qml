@@ -7,7 +7,7 @@ Rectangle{
     width: layout.preferredWidth
     height: layout.preferredHeight
     color: "red"
-    property int imagewidth: 50
+    property int imagewidth: 40
     property var    _settingsManager:               QGroundControl.settingsManager
     property Fact   _mapTypeFact:       _settingsManager.flightMapSettings.mapType
     property Fact   _mapProviderFact:   _settingsManager.flightMapSettings.mapProvider
@@ -51,11 +51,14 @@ Rectangle{
                     if (googlemapbutton.isactive) {
                         // _mapProviderFact.rawValue = comboBox.textAt(index)
                         // _mapTypeFact.rawValue = _mapEngineManager.mapTypeList(comboBox.textAt(index))[0]
-                        _mapProviderFact.rawValue = "Google"//comboBox.textAt(index)
-                        _mapTypeFact.rawValue = _mapEngineManager.mapTypeList("Street Map")[0]
+
+                        mainWindow.streetmapActive=true
+                        // _mapProviderFact.rawValue = "Google"//comboBox.textAt(index)
+                        // _mapTypeFact.rawValue = _mapEngineManager.mapTypeList("Street Map")[0]
                     } else {
-                        _mapProviderFact.rawValue = "Google"//comboBox.textAt(index)
-                        _mapTypeFact.rawValue = _mapEngineManager.mapTypeList("Satellite")[0]
+                        mainWindow.streetmapActive=false
+                        // _mapProviderFact.rawValue = "Google"//comboBox.textAt(index)
+                        // _mapTypeFact.rawValue = _mapEngineManager.mapTypeList("Satellite")[0]
                     }
                 }
             }

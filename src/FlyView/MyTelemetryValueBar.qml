@@ -11,7 +11,7 @@ Rectangle{
     color: "transparent"
     width: layout.implicitWidth
     height: layout.implicitHeight
-    property int pointsize: parent.width<800?8:16
+    property int pointsize: parent.width<800?12:16
     FontLoader{
         id: customFont
         source: "/res/fonts/orbitron/orbitron-bold.otf"
