@@ -39,7 +39,7 @@ Item {
 
     Timer {
         id:           videoStartDelay
-        interval:     2000;
+        interval:     3000;  // Increased from 2000ms - ensure GStreamer cleanup completes
         running:      false
         repeat:       false
         onTriggered:  QGroundControl.videoManager.startVideo()

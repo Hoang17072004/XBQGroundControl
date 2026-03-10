@@ -11,6 +11,43 @@ Rectangle {
     id: root
     // property alias videoLoader1: _videoLoader1
     // property alias videoLoader2: _videoLoader2
+
+    // ============================================
+    // VIDEO LIFECYCLE MANAGEMENT
+    // ============================================
+    Component.onCompleted: {
+        console.log("Landing.qml: Component completed - starting video")
+        videoRestartDelay.restart()
+    }
+
+    Component.onDestruction: {
+        console.log("Landing.qml: Component destroying - stopping video")
+        QGroundControl.videoManager.stopVideo()
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            console.log("Landing.qml: Became visible - restarting video")
+            QGroundControl.videoManager.stopVideo()
+            videoRestartDelay.restart()
+        } else {
+            console.log("Landing.qml: Became hidden - stopping video")
+            QGroundControl.videoManager.stopVideo()
+        }
+    }
+
+    Timer {
+        id: videoRestartDelay
+        interval: 2500  // Increased from 2000 to 2500ms for dual receivers
+        running: false
+        repeat: false
+        onTriggered: {
+            console.log("Landing.qml: Video restart timer triggered - starting video")
+            QGroundControl.videoManager.startVideo()
+        }
+    }
+    // ============================================
+
     ColumnLayout{
         anchors.fill: parent
         anchors.margins: 6

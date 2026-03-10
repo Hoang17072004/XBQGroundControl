@@ -36,6 +36,42 @@ Item {
     //     color: "orange"
     // }
 
+    // ============================================
+    // VIDEO LIFECYCLE MANAGEMENT FOR MYPIPVIEW
+    // ============================================
+    Component.onCompleted: {
+        console.log("MyPipView.qml: Component completed - starting dual videos")
+        videoRestartDelay.restart()
+    }
+
+    Component.onDestruction: {
+        console.log("MyPipView.qml: Component destroying - stopping videos")
+        QGroundControl.videoManager.stopVideo()
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            console.log("MyPipView.qml: Became visible - restarting dual videos")
+            QGroundControl.videoManager.stopVideo()
+            videoRestartDelay.restart()
+        } else {
+            console.log("MyPipView.qml: Became hidden - stopping videos")
+            QGroundControl.videoManager.stopVideo()
+        }
+    }
+
+    Timer {
+        id: videoRestartDelay
+        interval: 3000  // 3s for dual receivers cleanup
+        running: false
+        repeat: false
+        onTriggered: {
+            console.log("MyPipView.qml: Video restart timer triggered - starting dual videos")
+            QGroundControl.videoManager.startVideo()
+        }
+    }
+    // ============================================
+
     // ==========================================
     // BỘ PIP 1 (Góc Dưới Bên Trái)
     // ==========================================

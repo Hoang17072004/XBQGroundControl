@@ -20,26 +20,26 @@ Item {
         pipView:    _root.pipView
         isDark:     true
 
-        // onWindowAboutToOpen: {
-        //     QGroundControl.videoManager.stopVideo()
-        //     videoStartDelay.start()
-        // }
+        onWindowAboutToOpen: {
+            QGroundControl.videoManager.stopVideo()
+            videoStartDelay.start()
+        }
 
-        // onWindowAboutToClose: {
-        //     QGroundControl.videoManager.stopVideo()
-        //     videoStartDelay.start()
-        // }
+        onWindowAboutToClose: {
+            QGroundControl.videoManager.stopVideo()
+            videoStartDelay.start()
+        }
 
-        // onStateChanged: {
-        //     if (pipState.state !== pipState.fullState) {
-        //         QGroundControl.videoManager.fullScreen = false
-        //     }
-        // }
+        onStateChanged: {
+            if (pipState.state !== pipState.fullState) {
+                QGroundControl.videoManager.fullScreen = false
+            }
+        }
     }
 
     Timer {
         id:           videoStartDelay
-        interval:     2000;
+        interval:     3000;  // Increased from 2000ms - ensure GStreamer cleanup completes
         running:      false
         repeat:       false
         onTriggered:  QGroundControl.videoManager.startVideo()
