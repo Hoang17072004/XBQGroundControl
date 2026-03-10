@@ -85,6 +85,10 @@ signals:
     void onStopRecordingComplete(STATUS status);
     void onTakeScreenshotComplete(STATUS status);
 
+    // Emit mỗi khi có frame mới từ video stream (cho AI processing)
+    // gstSample là GstSample*, user cần gst_sample_ref/unref nếu giữ lâu
+    void newVideoFrame(void* gstSample);
+
 public slots:
     virtual void start(uint32_t timeout) = 0;
     virtual void stop() = 0;

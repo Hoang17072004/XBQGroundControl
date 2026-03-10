@@ -57,7 +57,7 @@ public:
     Q_INVOKABLE void stopVideo();
     //myown
     // Q_INVOKABLE void reloadAllVideo();
-    Q_INVOKABLE void reloadVideo(const QString &receivername,int index);
+    Q_INVOKABLE void reloadVideo(const QString &receivername,int index,int videoindex=0);
     //endmyown
 
     void init(QQuickWindow *mainWindow);
@@ -118,6 +118,7 @@ private:
     void _restartVideo(VideoReceiver *receiver);
     void _startReceiver(VideoReceiver *receiver);
     void _stopReceiver(VideoReceiver *receiver);
+    void _reconnectReceiverSignals(VideoReceiver *receiver, int idx);
     static void _cleanupOldVideos();
 
     QList<VideoReceiver*> _videoReceivers;

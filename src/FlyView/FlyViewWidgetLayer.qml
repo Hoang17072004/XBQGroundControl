@@ -70,20 +70,20 @@ Item {
 
     FlyViewTopRightColumnLayout {
         id:                 topRightColumnLayout
-        anchors.bottom: parent.bottom
+        // anchors.bottom: parent.bottom
 
-        anchors.bottomMargin: secondvideoheight+10
+        // anchors.bottomMargin: secondvideoheight+10
         anchors.right:      parent.right
 
         anchors.rightMargin: 30
         // spacing:            _layoutSpacing
         // visible:           true//!topRightPanel.visible
-        // anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: parent.verticalCenter
 
         property real topEdgeRightInset:    childrenRect.height + _layoutMargin
         property real rightEdgeTopInset:    width + _layoutMargin
         property real rightEdgeCenterInset: rightEdgeTopInset
-        rootheight: Math.min(_root.height*0.5,parent.height-secondvideoheight-10)
+        // rootheight: Math.min(_root.height*0.5,parent.height-secondvideoheight-10)
         visible: true//rightarrow.expand
     }
 
@@ -255,6 +255,7 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         anchors.rightMargin: 0
+        rotation: 180
         expand: smallmap.visible?false:true
     }
     SmallMapFlyview{
@@ -264,6 +265,7 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: 6
         visible: false
+
         anchors.bottom: parent.bottom
         anchors.bottomMargin: secondvideoheight+8
 

@@ -23,14 +23,14 @@ class GstVideoWorker : public QThread
 {
     Q_OBJECT
 
-public:
+   public:
     explicit GstVideoWorker(QObject *parent = nullptr);
     ~GstVideoWorker();
     bool needDispatch() const;
     void dispatch(Task task);
     void shutdown();
 
-private:
+   private:
     void run() final;
 
     QWaitCondition _taskQueueUpdate;
@@ -47,11 +47,11 @@ class GstVideoReceiver : public VideoReceiver
 {
     Q_OBJECT
 
-public:
+   public:
     explicit GstVideoReceiver(QObject *parent = nullptr);
     ~GstVideoReceiver();
 
-public slots:
+   public slots:
     void start(uint32_t timeout) override;
     void stop() override;
     void startDecoding(void *sink) override;
@@ -60,11 +60,11 @@ public slots:
     void stopRecording() override;
     void takeScreenshot(const QString &imageFile) override;
 
-private slots:
+   private slots:
     void _watchdog();
     void _handleEOS();
 
-private:
+   private:
     GstElement *_makeSource(const QString &input);
     GstElement *_makeDecoder(GstCaps *caps = nullptr, GstElement *videoSink = nullptr);
     GstElement *_makeFileSink(const QString &videoFile, FILE_FORMAT format);
@@ -94,6 +94,7 @@ private:
     static gboolean _filterParserCaps(GstElement *bin, GstPad *pad, GstElement *element, GstQuery *query, gpointer data);
     static GstPadProbeReturn _teeProbe(GstPad *pad, GstPadProbeInfo *info, gpointer user_data);
     static GstPadProbeReturn _videoSinkProbe(GstPad *pad, GstPadProbeInfo *info, gpointer user_data);
+    static GstPadProbeReturn _aiFrameProbe(GstPad *pad, GstPadProbeInfo *info, gpointer user_data);
     static GstPadProbeReturn _eosProbe(GstPad *pad, GstPadProbeInfo *info, gpointer user_data);
     static GstPadProbeReturn _keyframeWatch(GstPad *pad, GstPadProbeInfo *info, gpointer user_data);
 
@@ -108,6 +109,7 @@ private:
     GstVideoWorker *_worker = nullptr;
     gulong _teeProbeId = 0;
     gulong _videoSinkProbeId = 0;
+    gulong _aiProbeId = 0;
 
     static constexpr const char *_kFileMux[FILE_FORMAT_MAX + 1] = {
         "matroskamux",

@@ -91,6 +91,10 @@ project(${QGC_APP_NAME}
     HOMEPAGE_URL "https://${QGC_ORG_DOMAIN}"
     LANGUAGES C CXX
 )
+# ================= AI REQUIREMENT =================
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# ==================================================
 
 # ============================================================================
 # CMake & Build System Configuration
@@ -221,11 +225,11 @@ qt_policy(
 # ============================================================================
 # Custom Build Subdirectory
 # ============================================================================
-
-if(QGC_CUSTOM_BUILD)
-    add_subdirectory(custom)
-endif()
-
+#try to command
+# if(QGC_CUSTOM_BUILD)
+#     add_subdirectory(custom)
+# endif()
+#end try to command
 # ============================================================================
 # QGroundControl Resources
 # ============================================================================
@@ -248,6 +252,10 @@ qt_add_executable(${CMAKE_PROJECT_NAME}
     MACOSX_BUNDLE  # macOS application bundle
     ${QGC_RESOURCES}
 )
+
+#endmyown
+add_subdirectory(utilities)
+#myown
 
 # ----------------------------------------------------------------------------
 # Platform-Specific Configuration
@@ -368,6 +376,51 @@ if (ANDROID)
         jpeg
     )
 endif()
-#endmyown
 
+
+#endmyown
+#second myonw
+# Thêm vào cuối file CMakeLists.txt gốc
+# add_custom_command(TARGET QGroundControl POST_BUILD
+#     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#     "${OPENCV_BASE_DIR}/x64/vc16/bin/opencv_world4100.dll"
+#     $<TARGET_FILE_DIR:QGroundControl>
+# )
+# Tự động copy DLL từ thư mục bin vào thư mục chạy của QGC
+# ================= COPY DLL =================
+
+add_custom_command(TARGET QGroundControl POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${OPENCV_BASE_DIR}/x64/vc16/bin/${OPENCV_DLL_NAME}"
+    $<TARGET_FILE_DIR:QGroundControl>
+)
+
+add_custom_command(TARGET QGroundControl POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${ORT_BASE_DIR}/lib/DirectML.dll"
+    $<TARGET_FILE_DIR:QGroundControl>
+)
+
+add_custom_command(TARGET QGroundControl POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${ORT_BASE_DIR}/lib/onnxruntime.dll"
+    $<TARGET_FILE_DIR:QGroundControl>
+)
+add_custom_command(TARGET QGroundControl POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${ORT_BASE_DIR}/lib/onnxruntime_providers_cuda.dll"
+    $<TARGET_FILE_DIR:QGroundControl>
+)
+add_custom_command(TARGET QGroundControl POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${ORT_BASE_DIR}/lib/onnxruntime_providers_shared.dll"
+    $<TARGET_FILE_DIR:QGroundControl>
+)
+add_custom_command(TARGET QGroundControl POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${ORT_BASE_DIR}/lib/onnxruntime_providers_tensorrt.dll"
+    $<TARGET_FILE_DIR:QGroundControl>
+)
+
+#endsecond myown
 include(PrintSummary)

@@ -22,7 +22,7 @@ QGC_LOGGING_CATEGORY(GstVideoReceiverLog, "Video.GstVideoReceiver")
 
 GstVideoReceiver::GstVideoReceiver(QObject *parent)
     : VideoReceiver(parent)
-    , _worker(new GstVideoWorker(this))
+      , _worker(new GstVideoWorker(this))
 {
     // qCDebug(GstVideoReceiverLog) << this;
 
@@ -36,7 +36,7 @@ GstVideoReceiver::~GstVideoReceiver()
     stop();
     _worker->shutdown();
 
-    // qCDebug(GstVideoReceiverLog) << this;
+            // qCDebug(GstVideoReceiverLog) << this;
 }
 
 void GstVideoReceiver::start(uint32_t timeout)
@@ -204,7 +204,7 @@ void GstVideoReceiver::start(uint32_t timeout)
             gst_clear_object(&_source);
         }
 
-        // Rate limit restarts on failure. This sleep is OK because we're in the video worker thread.
+                // Rate limit restarts on failure. This sleep is OK because we're in the video worker thread.
         QThread::sleep(1);
         _dispatchSignal([this]() { emit onStartComplete(STATUS_FAIL); });
     } else {
@@ -255,14 +255,14 @@ void GstVideoReceiver::stop()
                 GstMessage *msg = gst_bus_timed_pop_filtered(bus, GST_CLOCK_TIME_NONE, (GstMessageType)(GST_MESSAGE_EOS | GST_MESSAGE_ERROR));
                 if (msg) {
                     switch (GST_MESSAGE_TYPE(msg)) {
-                    case GST_MESSAGE_EOS:
-                        qCDebug(GstVideoReceiverLog) << "End of stream received!";
-                        break;
-                    case GST_MESSAGE_ERROR:
-                        qCCritical(GstVideoReceiverLog) << "Error stopping pipeline!";
-                        break;
-                    default:
-                        break;
+                        case GST_MESSAGE_EOS:
+                            qCDebug(GstVideoReceiverLog) << "End of stream received!";
+                            break;
+                        case GST_MESSAGE_ERROR:
+                            qCCritical(GstVideoReceiverLog) << "Error stopping pipeline!";
+                            break;
+                        default:
+                            break;
                     }
 
                     gst_clear_message(&msg);
@@ -278,9 +278,9 @@ void GstVideoReceiver::stop()
 
         (void) gst_element_set_state(_pipeline, GST_STATE_NULL);
 
-        // FIXME: check if branch is connected and remove all elements from branch
+                // FIXME: check if branch is connected and remove all elements from branch
         if (_fileSink) {
-           _shutdownRecordingBranch();
+            _shutdownRecordingBranch();
         }
 
         if (_videoSink) {
@@ -355,6 +355,10 @@ void GstVideoReceiver::startDecoding(void *sink)
     _resetVideoSink = true;
 
     _videoSinkProbeId = gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_BUFFER, _videoSinkProbe, this, nullptr);
+    
+    // Thêm AI probe để emit frame cho AI processing
+    _aiProbeId = gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_BUFFER, _aiFrameProbe, this, nullptr);
+    
     gst_clear_object(&pad);
 
     _videoSink = videoSink;
@@ -405,8 +409,8 @@ void GstVideoReceiver::stopDecoding()
 
     const bool ret = _unlinkBranch(_decoderValve);
 
-    // FIXME: it is much better to emit onStopDecodingComplete() after decoding is really stopped
-    // (which happens later due to async design) but as for now it is also not so bad...
+            // FIXME: it is much better to emit onStopDecodingComplete() after decoding is really stopped
+            // (which happens later due to async design) but as for now it is also not so bad...
     _dispatchSignal([this, ret](){ emit onStopDecodingComplete(ret ? STATUS_OK : STATUS_FAIL); });
 }
 
@@ -457,9 +461,9 @@ void GstVideoReceiver::startRecording(const QString &videoFile, FILE_FORMAT form
 
     GST_DEBUG_BIN_TO_DOT_FILE(GST_BIN(_pipeline), GST_DEBUG_GRAPH_SHOW_ALL, "pipeline-with-filesink");
 
-    // Install a probe on the recording branch to drop buffers until we hit our first keyframe
-    // When we hit our first keyframe, we can offset the timestamps appropriately according to the first keyframe time
-    // This will ensure the first frame is a keyframe at t=0, and decoding can begin immediately on playback
+            // Install a probe on the recording branch to drop buffers until we hit our first keyframe
+            // When we hit our first keyframe, we can offset the timestamps appropriately according to the first keyframe time
+            // This will ensure the first frame is a keyframe at t=0, and decoding can begin immediately on playback
     GstPad *probepad = gst_element_get_static_pad(_recorderValve, "src");
     if (!probepad) {
         qCCritical(GstVideoReceiverLog) << "gst_element_get_static_pad() failed" << _uri;
@@ -506,8 +510,8 @@ void GstVideoReceiver::stopRecording()
 
     const bool ret = _unlinkBranch(_recorderValve);
 
-    // FIXME: it is much better to emit onStopRecordingComplete() after recording is really stopped
-    // (which happens later due to async design) but as for now it is also not so bad...
+            // FIXME: it is much better to emit onStopRecordingComplete() after recording is really stopped
+            // (which happens later due to async design) but as for now it is also not so bad...
     _dispatchSignal([this, ret]() { emit onStopRecordingComplete(ret ? STATUS_OK : STATUS_FAIL); });
 }
 
@@ -521,7 +525,7 @@ void GstVideoReceiver::takeScreenshot(const QString &imageFile)
 
     qCDebug(GstVideoReceiverLog) << "taking screenshot" << _uri;
 
-    // FIXME: record screenshot here
+            // FIXME: record screenshot here
     _dispatchSignal([this]() { emit onTakeScreenshotComplete(STATUS_NOT_IMPLEMENTED); });
 }
 
@@ -727,8 +731,8 @@ GstElement *GstVideoReceiver::_makeSource(const QString &input)
 
         gst_bin_add_many(GST_BIN(bin), source, parser, nullptr);
 
-        // FIXME: AV: Android does not determine MPEG2-TS via parsebin - have to explicitly state which demux to use
-        // FIXME: AV: tsdemux handling is a bit ugly - let's try to find elegant solution for that later
+                // FIXME: AV: Android does not determine MPEG2-TS via parsebin - have to explicitly state which demux to use
+                // FIXME: AV: tsdemux handling is a bit ugly - let's try to find elegant solution for that later
         if (isTcpMPEGTS || isUdpMPEGTS) {
             tsdemux = gst_element_factory_make("tsdemux", nullptr);
             if (!tsdemux) {
@@ -845,7 +849,7 @@ GstElement *GstVideoReceiver::_makeFileSink(const QString &videoFile, FILE_FORMA
             break;
         }
 
-        // FIXME: pad handling is potentially leaking (and other similar places too!)
+                // FIXME: pad handling is potentially leaking (and other similar places too!)
         GstPad *pad = gst_element_request_pad(mux, padTemplate, nullptr, nullptr);
         if (!pad) {
             qCCritical(GstVideoReceiverLog) << "gst_element_request_pad(mux) failed";
@@ -952,7 +956,7 @@ void GstVideoReceiver::_onNewDecoderPad(GstPad *pad)
 
     GST_DEBUG_BIN_TO_DOT_FILE(GST_BIN(_pipeline), GST_DEBUG_GRAPH_SHOW_ALL, "pipeline-with-new-decoder-pad");
 
-    // We should now know what codec decodebin3 selected.
+            // We should now know what codec decodebin3 selected.
     _logDecodebin3SelectedCodec(_decoder);
 
     if (!_addVideoSink(pad)) {
@@ -1049,7 +1053,7 @@ bool GstVideoReceiver::_addVideoSink(GstPad *pad)
 
     GST_DEBUG_BIN_TO_DOT_FILE(GST_BIN(_pipeline), GST_DEBUG_GRAPH_SHOW_ALL, "pipeline-with-videosink");
 
-    // Determine video size. Errors here are non-fatal.
+            // Determine video size. Errors here are non-fatal.
     QSize videoSize;
     do {
         if (!_decoderValve) {
@@ -1137,7 +1141,7 @@ bool GstVideoReceiver::_unlinkBranch(GstElement *from)
 
     gst_clear_object(&src);
 
-    // Send EOS at the beginning of the branch
+            // Send EOS at the beginning of the branch
     const gboolean ret = gst_pad_send_event(sink, gst_event_new_eos());
 
     gst_clear_object(&sink);
@@ -1172,6 +1176,15 @@ void GstVideoReceiver::_shutdownDecodingBranch()
             gst_clear_object(&sinkpad);
         }
         _videoSinkProbeId = 0;
+    }
+
+    if (_aiProbeId != 0) {
+        GstPad *sinkpad = gst_element_get_static_pad(_videoSink, "sink");
+        if (sinkpad) {
+            gst_pad_remove_probe(sinkpad, _aiProbeId);
+            gst_clear_object(&sinkpad);
+        }
+        _aiProbeId = 0;
     }
 
     _lastVideoFrameTime = 0;
@@ -1222,12 +1235,12 @@ void GstVideoReceiver::_dispatchSignal(Task emitter)
 {
     _signalDepth += 1;
 
-    // QElapsedTimer timer;
-    // timer.start();
+            // QElapsedTimer timer;
+            // timer.start();
 
     emitter();
 
-    // qCDebug(GstVideoReceiverLog) << "Task took" << timer.elapsed() << "ms";
+            // qCDebug(GstVideoReceiverLog) << "Task took" << timer.elapsed() << "ms";
 
     _signalDepth -= 1;
 }
@@ -1242,57 +1255,57 @@ gboolean GstVideoReceiver::_onBusMessage(GstBus * /* bus */, GstMessage *msg, gp
     GstVideoReceiver *pThis = static_cast<GstVideoReceiver*>(data);
 
     switch (GST_MESSAGE_TYPE(msg)) {
-    case GST_MESSAGE_ERROR: {
-        gchar *debug;
-        GError *error;
-        gst_message_parse_error(msg, &error, &debug);
+        case GST_MESSAGE_ERROR: {
+            gchar *debug;
+            GError *error;
+            gst_message_parse_error(msg, &error, &debug);
 
-        if (debug) {
-            qCDebug(GstVideoReceiverLog) << "GStreamer debug:" << debug;
-            g_clear_pointer(&debug, g_free);
-        }
+            if (debug) {
+                qCDebug(GstVideoReceiverLog) << "GStreamer debug:" << debug;
+                g_clear_pointer(&debug, g_free);
+            }
 
-        if (error) {
-            qCCritical(GstVideoReceiverLog) << "GStreamer error:" << error->message;
-            g_clear_error(&error);
-        }
+            if (error) {
+                qCCritical(GstVideoReceiverLog) << "GStreamer error:" << error->message;
+                g_clear_error(&error);
+            }
 
-        pThis->_worker->dispatch([pThis]() {
-            qCDebug(GstVideoReceiverLog) << "Stopping because of error";
-            pThis->stop();
-        });
-        break;
-    }
-    case GST_MESSAGE_EOS:
-        pThis->_worker->dispatch([pThis]() {
-            qCDebug(GstVideoReceiverLog) << "Received EOS";
-            pThis->_handleEOS();
-        });
-        break;
-    case GST_MESSAGE_ELEMENT: {
-        const GstStructure *structure = gst_message_get_structure(msg);
-        if (!gst_structure_has_name(structure, "GstBinForwarded")) {
-            break;
-        }
-
-        GstMessage *forward_msg = nullptr;
-        gst_structure_get(structure, "message", GST_TYPE_MESSAGE, &forward_msg, NULL);
-        if (!forward_msg) {
-            break;
-        }
-
-        if (GST_MESSAGE_TYPE(forward_msg) == GST_MESSAGE_EOS) {
             pThis->_worker->dispatch([pThis]() {
-                qCDebug(GstVideoReceiverLog) << "Received branch EOS";
+                qCDebug(GstVideoReceiverLog) << "Stopping because of error";
+                pThis->stop();
+            });
+            break;
+        }
+        case GST_MESSAGE_EOS:
+            pThis->_worker->dispatch([pThis]() {
+                qCDebug(GstVideoReceiverLog) << "Received EOS";
                 pThis->_handleEOS();
             });
-        }
+            break;
+        case GST_MESSAGE_ELEMENT: {
+            const GstStructure *structure = gst_message_get_structure(msg);
+            if (!gst_structure_has_name(structure, "GstBinForwarded")) {
+                break;
+            }
 
-        gst_clear_message(&forward_msg);
-        break;
-    }
-    default:
-        break;
+            GstMessage *forward_msg = nullptr;
+            gst_structure_get(structure, "message", GST_TYPE_MESSAGE, &forward_msg, NULL);
+            if (!forward_msg) {
+                break;
+            }
+
+            if (GST_MESSAGE_TYPE(forward_msg) == GST_MESSAGE_EOS) {
+                pThis->_worker->dispatch([pThis]() {
+                    qCDebug(GstVideoReceiverLog) << "Received branch EOS";
+                    pThis->_handleEOS();
+                });
+            }
+
+            gst_clear_message(&forward_msg);
+            break;
+        }
+        default:
+            break;
     }
 
     return TRUE;
@@ -1429,6 +1442,49 @@ GstPadProbeReturn GstVideoReceiver::_videoSinkProbe(GstPad *pad, GstPadProbeInfo
     return GST_PAD_PROBE_OK;
 }
 
+GstPadProbeReturn GstVideoReceiver::_aiFrameProbe(GstPad *pad, GstPadProbeInfo *info, gpointer user_data)
+{
+    if (!user_data || !info) {
+        return GST_PAD_PROBE_OK;
+    }
+
+    GstVideoReceiver *pThis = static_cast<GstVideoReceiver*>(user_data);
+    
+    // Lấy buffer từ probe info
+    GstBuffer* buffer = gst_pad_probe_info_get_buffer(info);
+    if (!buffer) {
+        return GST_PAD_PROBE_OK;
+    }
+
+    // QUAN TRỌNG: Ref buffer trước vì nó chỉ valid trong probe callback
+    // gst_sample_new sẽ ref thêm 1 lần nữa, nhưng ta cần đảm bảo buffer tồn tại
+    gst_buffer_ref(buffer);
+
+    // Lấy caps hiện tại của pad (chứa thông tin về format, kích thước, ...)
+    GstCaps* caps = gst_pad_get_current_caps(pad);
+    if (!caps) {
+        gst_buffer_unref(buffer);
+        return GST_PAD_PROBE_OK;
+    }
+
+    // Tạo GstSample từ buffer và caps (sẽ tự động ref buffer và caps)
+    GstSample* sample = gst_sample_new(buffer, caps, nullptr, nullptr);
+    gst_caps_unref(caps);
+    gst_buffer_unref(buffer); // Unref buffer vì sample đã giữ ref
+
+    if (sample) {
+        // Emit signal với GstSample qua Qt thread
+        // QUAN TRỌNG: KHÔNG unref ở đây vì signal handler cần sample valid
+        // Signal receiver PHẢI gst_sample_unref() sau khi xử lý xong
+        pThis->_dispatchSignal([pThis, sample]() {
+            emit pThis->newVideoFrame(sample);
+            // KHÔNG unref ở đây! Receiver phải tự unref
+        });
+    }
+
+    return GST_PAD_PROBE_OK;
+}
+
 GstPadProbeReturn GstVideoReceiver::_eosProbe(GstPad *pad, GstPadProbeInfo *info, gpointer user_data)
 {
     Q_UNUSED(pad);
@@ -1458,7 +1514,7 @@ GstPadProbeReturn GstVideoReceiver::_keyframeWatch(GstPad *pad, GstPadProbeInfo 
         return GST_PAD_PROBE_DROP;
     }
 
-    // set media file '0' offset to current timeline position - we don't want to touch other elements in the graph, except these which are downstream!
+            // set media file '0' offset to current timeline position - we don't want to touch other elements in the graph, except these which are downstream!
     gst_pad_set_offset(pad, -static_cast<gint64>(buf->pts));
 
     qCDebug(GstVideoReceiverLog) << "Got keyframe, stop dropping buffers";
@@ -1472,12 +1528,12 @@ GstPadProbeReturn GstVideoReceiver::_keyframeWatch(GstPad *pad, GstPadProbeInfo 
 GstVideoWorker::GstVideoWorker(QObject *parent)
     : QThread(parent)
 {
-    // qCDebug(GstVideoReceiverLog) << this;
+   // qCDebug(GstVideoReceiverLog) << this;
 }
 
 GstVideoWorker::~GstVideoWorker()
 {
-    // qCDebug(GstVideoReceiverLog) << this;
+   // qCDebug(GstVideoReceiverLog) << this;
 }
 
 bool GstVideoWorker::needDispatch() const

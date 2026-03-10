@@ -80,4 +80,16 @@ Rectangle{
 
 
     }
+    // Rectangle {
+    //     width: 600
+    //     height: 400
+    //     color: "black"
+    //     anchors.centerIn: parent
+
+    //     PointCloudView {
+    //         id: pc
+    //         anchors.fill: parent
+    //         Component.onCompleted: pc.generateTestPointCloud()
+    //     }
+    // }
 }

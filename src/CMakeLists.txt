@@ -54,6 +54,9 @@ add_subdirectory(UTMSP)
 add_subdirectory(Vehicle)
 add_subdirectory(VideoManager)
 add_subdirectory(Viewer3D)
+# myown
+add_subdirectory(Custom)
+#endmyown
 
 # Platform-specific
 add_subdirectory(Android)
@@ -137,6 +140,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         FlyViewModule
         FlightMapModule
         QGroundControlControlsModule
+        QGroundControlCustomModule
         QGroundControlModule
         ToolbarModule
         UTMSPModule

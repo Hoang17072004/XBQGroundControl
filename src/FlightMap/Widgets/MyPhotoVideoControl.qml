@@ -29,8 +29,9 @@ Rectangle {
     property bool   _photoCaptureIdle:          _photoCaptureSingleIdle || _photoCaptureIntervalIdle
 
     property int rootheight:100
-    property int iconwidth: 50
-
+    property int iconwidth: 40
+    property bool isledon: false
+    property var ledcontrol: LedControl
 
     ColumnLayout{
         height: parent.height
@@ -39,6 +40,28 @@ Rectangle {
         Rectangle{
             Layout.fillHeight: true
             Layout.fillWidth: true
+            Image{
+                width: root.iconwidth
+                height: width
+                anchors.verticalCenter: parent.verticalCenter
+                fillMode: Image.PreserveAspectFit
+                source: isledon?"/res/icons/led.png":"/res/icons/flash.png"
+                MouseArea{
+                    anchors.fill: parent
+                    onClicked: {
+                        isledon=!isledon
+                        ledcontrol.setLed(_activeVehicle,5,isledon)
+                        ledcontrol.setLed(_activeVehicle,6,isledon)
+                    }
+                }
+            }
+
+        }
+
+        Rectangle{
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+
             Rectangle{
                 width:  root.iconwidth
                 anchors.verticalCenter: parent.verticalCenter
@@ -53,6 +76,7 @@ Rectangle {
                     radius: width/2
                     color: "#FF3F3F"
                 }
+
 
             }
         }

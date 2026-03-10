@@ -159,5 +159,9 @@
         <file>res/icons/album.png</file>
         <file>res/icons/guied.png</file>
         <file>res/icons/flower.png</file>
+        <file>res/icons/flash.png</file>
+        <file>res/icons/led.png</file>
+        <file>res/icons/mycompany.jpg</file>
+        <file>res/icons/creative.png</file>
     </qresource>
 </RCC>

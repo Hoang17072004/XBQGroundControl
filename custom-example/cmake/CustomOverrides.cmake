@@ -28,8 +28,8 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/custom/deploy/windows/installheader.bmp")
 endif()
 
 # Windows Application Icon
-if(EXISTS "${CMAKE_SOURCE_DIR}/custom/deploy/windows/WindowsQGC.ico")
-    set(QGC_WINDOWS_ICON_PATH "${CMAKE_SOURCE_DIR}/custom/deploy/windows/WindowsQGC.ico" CACHE FILEPATH "Windows Icon Path" FORCE)
+if(EXISTS "${CMAKE_SOURCE_DIR}/custom/deploy/windows/mycompany.ico")
+    set(QGC_WINDOWS_ICON_PATH "${CMAKE_SOURCE_DIR}/custom/deploy/windows/mycompany.ico" CACHE FILEPATH "Windows Icon Path" FORCE)
 endif()
 
 # ----------------------------------------------------------------------------

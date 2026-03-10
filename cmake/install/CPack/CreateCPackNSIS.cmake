@@ -17,8 +17,8 @@ set(QGC_INSTALLER_SOURCE "${CMAKE_BINARY_DIR}/deploy/windows")
 # Installer Appearance
 # ----------------------------------------------------------------------------
 set(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES64")
-set(CPACK_NSIS_MUI_ICON "${QGC_INSTALLER_SOURCE}/WindowsQGC.ico")
-set(CPACK_NSIS_MUI_UNIICON "${QGC_INSTALLER_SOURCE}/WindowsQGC.ico")
+set(CPACK_NSIS_MUI_ICON "${QGC_INSTALLER_SOURCE}/mycompany.ico")
+set(CPACK_NSIS_MUI_UNIICON "${QGC_INSTALLER_SOURCE}/mycompany.ico")
 # set(CPACK_NSIS_INSTALLER_MUI_ICON_CODE "")
 # set(CPACK_NSIS_MUI_WELCOMEFINISHPAGE_BITMAP "")
 # set(CPACK_NSIS_MUI_UNWELCOMEFINISHPAGE_BITMAP "")

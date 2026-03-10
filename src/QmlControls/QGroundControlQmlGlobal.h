@@ -7,7 +7,9 @@
 #include <QtQmlIntegration/QtQmlIntegration>
 
 #include "QmlUnitsConversion.h"
-
+//myown
+#include "AIServer.h"
+//endmyown
 Q_DECLARE_LOGGING_CATEGORY(GuidedActionsControllerLog)
 
 class ADSBVehicleManager;
@@ -114,6 +116,10 @@ public:
     Q_PROPERTY(QString  elevationProviderNotice         READ elevationProviderNotice            CONSTANT)
 
     Q_PROPERTY(bool              utmspSupported           READ    utmspSupported              CONSTANT)
+    //myown
+    Q_PROPERTY(AIServer* aiserver READ aiserver WRITE setAiserver NOTIFY aiserverChanged )
+    // Q_PROPERTY(QString test READ test WRITE setTest NOTIFY testChanged )
+    //endmyown
 
 #ifdef QGC_UTM_ADAPTER
     Q_PROPERTY(UTMSPManager*     utmspManager             READ    utmspManager                CONSTANT)
@@ -229,13 +235,18 @@ public:
     bool utmspSupported() { return false; }
 #endif
 
-signals:
+    AIServer *aiserver() const;
+    void setAiserver(AIServer *newAiserver);
+
+   signals:
     void isMultiplexingEnabledChanged   (bool enabled);
     void mavlinkSystemIDChanged         (int id);
     void flightMapPositionChanged       (QGeoCoordinate flightMapPosition);
     void flightMapZoomChanged           (double flightMapZoom);
 
-private:
+    void aiserverChanged();
+
+   private:
     QGCMapEngineManager*    _mapEngineManager       = nullptr;
     ADSBVehicleManager*     _adsbVehicleManager     = nullptr;
     QGCPositionManager*     _qgcPositionManager     = nullptr;
@@ -271,4 +282,5 @@ private:
     static constexpr const char* _flightMapPositionLatitudeSettingsKey =    "Latitude";
     static constexpr const char* _flightMapPositionLongitudeSettingsKey =   "Longitude";
     static constexpr const char* _flightMapZoomSettingsKey =                "FlightMapZoom";
+    AIServer *m_aiserver = nullptr;
 };

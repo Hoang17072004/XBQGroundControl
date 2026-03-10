@@ -2,20 +2,24 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QGroundControl.Controls
+import QGroundControl
+import QGroundControl.Custom
 Rectangle{
     anchors.fill: parent
     color: "black"
+    // property var authenticate: MyAuthenticate
+
     Image {
         anchors.fill: parent
         source: "/res/icons/airplane1.png"
         fillMode: Image.PreserveAspectFit
     }
-    QGCColoredImage{
+    Image{
         height: 40
-        width: 100
+        width: 40
         fillMode: Image.PreserveAspectFit
-        source: "/res/icons/logo.png"
-        color: "white"
+        source: "/res/icons/mycompany.jpg"
+        // color: "white"
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.leftMargin: 20
@@ -30,6 +34,7 @@ Rectangle{
         anchors.top: parent.top
         anchors.topMargin: 20
         anchors.rightMargin: 20
+        visible: false
 
     }
     RowLayout{
@@ -127,6 +132,13 @@ Rectangle{
         }
 
     }
+
+    BoxLogin{
+        visible: false
+    }
+
+
+
 
 
 }

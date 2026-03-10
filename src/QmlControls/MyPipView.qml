@@ -103,6 +103,7 @@ Item {
             anchors.fill:    parent
             noVideoImage:    "qrc:/res/icons/imagetree.jpg"
             videoobjectname: "videoContent"
+            idx: 0
         }
     }
     // Rectangle{
@@ -314,6 +315,7 @@ Item {
             anchors.fill:    parent
             noVideoImage:    "qrc:/res/icons/imagececius.png"
             videoobjectname: "secondvideoContent"
+            idx: 2
         }
     }
 

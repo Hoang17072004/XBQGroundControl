@@ -29,4 +29,5 @@ qt_add_qml_module(AppSettingsModule
         UdpSettings.qml
         VideoSettings.qml
     NO_PLUGIN
+    QML_FILES OtherSettings.qml
 )

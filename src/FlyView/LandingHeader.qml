@@ -83,6 +83,51 @@ Rectangle{
 
     // id:root
     radius: 4
+    Rectangle{
+
+        // Layout.alignment: Qt.AlignHCenter
+        // Layout.fillHeight: true
+        // Layout.fillWidth: true
+
+        height: parent.height-8
+        anchors.centerIn: parent
+        color: ScreenTools.blurgraycolor
+        width: Math.min(secondlayout.implicitWidth+20,0.4*root.width)
+        clip: true
+        radius: 8
+        RowLayout{
+            id:secondlayout
+            spacing: 10
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            anchors.topMargin: 4
+            anchors.bottomMargin: 4
+            // anchors.horizontalCenter: parent.horizontalCenter
+            QGCColoredImage{
+                Layout.fillHeight: true
+                Layout.preferredWidth: height
+                fillMode: Image.PreserveAspectFit
+                color: ScreenTools.greencolor
+                source: "/res/icons/icon-park-outline_drone.png"
+
+                // Layout.fillHeight: true
+            }
+            MainStatusIndicator{
+                id:indicatorstatus
+                Layout.preferredWidth: Math.min(indicatorstatus.implicitWidth,0.4*root.width)
+                color: ScreenTools.greencolor
+                Layout.fillHeight: true
+            }
+
+            // Text{
+            //     text: qsTr("Ready to Fly")
+            //     color: ScreenTools.greencolor
+            //     font.pointSize: 12
+
+            // }
+        }
+    }
     RowLayout{
         anchors.fill: parent
         id:mainlayout
@@ -90,14 +135,19 @@ Rectangle{
         anchors.bottomMargin: 4
         anchors.leftMargin: 10
         anchors.rightMargin: 10
-        QGCColoredImage{
-            source: "/res/icons/tsallaloww1.png"
+        Image{
+            source: "/res/icons/mycompany.jpg"
             id: controlicon
             Layout.fillHeight: true
             Layout.preferredWidth: height
             fillMode: Image.PreserveAspectFit
             // Layout.preferredWidth: 20
-            color: "white"
+            // color: "white"
+            MouseArea{
+                anchors.fill: parent
+                onClicked:          mainWindow.showToolSelectDialog()
+            }
+
             // Component{
             //     id: tempcomponent
             //     Rectangle{
@@ -114,59 +164,29 @@ Rectangle{
             //     }
             // }
         }
-        QGCToolBarButton {
-            id:                 qgcButton
-            Layout.fillHeight:  true
-            icon.source:        "/res/QGCLogoFull.svg"
-            logo:               true
-            onClicked:          mainWindow.showToolSelectDialog()
-        }
+        // BatteryIndicator{
+
+        // }
+
+        // QGCToolBarButton {
+        //     id:                 qgcButton
+        //     Layout.fillHeight:  true
+        //     icon.source:        "/res/QGCLogoFull.svg"
+        //     logo:               true
+        //     onClicked:          mainWindow.showToolSelectDialog()
+        // }
+        // Item{
+        //     Layout.fillWidth: true
+        // }
         Item{
             Layout.fillWidth: true
-        }
-
-        Rectangle{
-            Layout.alignment: Qt.AlignHCenter
             Layout.fillHeight: true
-            color: ScreenTools.blurgraycolor
-            Layout.preferredWidth: Math.min(secondlayout.implicitWidth+20,0.4*root.width)
-            clip: true
-            radius: 8
-            RowLayout{
-                id:secondlayout
-                spacing: 10
-                anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
-                anchors.topMargin: 4
-                anchors.bottomMargin: 4
-                QGCColoredImage{
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: height
-                    fillMode: Image.PreserveAspectFit
-                    color: ScreenTools.greencolor
-                    source: "/res/icons/icon-park-outline_drone.png"
 
-                    // Layout.fillHeight: true
-                }
-                MainStatusIndicator{
-                    id:indicatorstatus
-                    Layout.preferredWidth: Math.min(indicatorstatus.implicitWidth,0.4*root.width)
-                    color: ScreenTools.greencolor
-                    Layout.fillHeight: true
-                }
 
-                // Text{
-                //     text: qsTr("Ready to Fly")
-                //     color: ScreenTools.greencolor
-                //     font.pointSize: 12
-
-                // }
-            }
         }
-        Item {
-            Layout.fillWidth: true
-        }
+        // Item {
+        //     Layout.fillWidth: true
+        // }
         RowLayout{
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignRight

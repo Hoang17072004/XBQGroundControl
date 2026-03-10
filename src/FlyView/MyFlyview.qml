@@ -15,6 +15,7 @@ import QGroundControl.FlightMap
 import QGroundControl.UTMSP
 import QGroundControl.Viewer3D
 import QtQuick.Shapes
+import QGroundControl.Custom
 
 Item {
     id: _root
@@ -224,6 +225,7 @@ Item {
         // anchors.bottom: parent.bottom//mypipview.top+10
 
     }
+
 
 
     // SmallMapFlyview{

@@ -251,6 +251,7 @@ qt_add_qml_module(QGroundControlControlsModule
     NO_PLUGIN
     QML_FILES MyPipView.qml
     QML_FILES MyPipState.qml
+    QML_FILES MyBatteryIndicator.qml
 )
 
 # ----------------------------------------------------------------------------

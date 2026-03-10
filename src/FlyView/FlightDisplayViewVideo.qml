@@ -5,6 +5,9 @@ import QGroundControl
 import QGroundControl.FlyView
 import QGroundControl.FlightMap
 import QGroundControl.Controls
+//myown
+import QGroundControl.Custom
+//endmyown
 
 Item {
     id:     root
@@ -32,6 +35,9 @@ Item {
     property string videoobjectname: "videoContent"
     property alias novideosource:noVideo.source
     property alias _videoContent: videoLoader.item
+    property string url: "http://127.0.0.1:5000/detect/toggle"
+    property var aiserver: QGroundControl.aiserver
+    property int idx: 0
     //endmyown
 
     function getWidth() {
@@ -69,12 +75,197 @@ Item {
                 anchors.centerIn:   parent
             }
         }
+    property var currentBoxes:[]
+        // Tạo một danh sách các nhãn (labels) theo đúng thứ tự của model
+        // Trong file QML của bạn
+        readonly property var classNames: [
+            "person", "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat", "traffic light",
+            "fire hydrant", "stop sign", "parking meter", "bench", "bird", "cat", "dog", "horse", "sheep", "cow",
+            "elephant", "bear", "zebra", "giraffe", "backpack", "umbrella", "handbag", "tie", "suitcase", "frisbee",
+            "skis", "snowboard", "sports ball", "kite", "baseball bat", "baseball glove", "skateboard", "surfboard", "tennis racket", "bottle",
+            "wine glass", "cup", "fork", "knife", "spoon", "bowl", "banana", "apple", "sandwich", "orange",
+            "broccoli", "carrot", "hot dog", "pizza", "donut", "cake", "chair", "couch", "potted plant", "bed",
+            "dining table", "toilet", "tv", "laptop", "mouse", "remote", "keyboard", "cell phone", "microwave", "oven",
+            "toaster", "sink", "refrigerator", "book", "clock", "vase", "scissors", "teddy bear", "hair drier", "toothbrush"
+        ]
+    //myown
+    // Timer{
+    //     id: myTimer
+    //     interval: 1000
+    //     // running: aiserver.isRunning
+    //     repeat: true
+    //     onTriggered: {
+    //         if (_videoContent && aiserver.isRunning) { // Kiểm tra isRunning trước khi chụp
+    //                 _videoContent.grabToImage(function(result){
+    //                     // Kiểm tra lại một lần nữa bên trong callback
+    //                     if (aiserver.isRunning && result && result.image) {
+    //                         console.log("Ban image");
+    //                         aiserver.pushFrame(result.image);
+    //                     }
+    //                 })
+    //             }
+    //     }
+    // }
+    Component {
+        id: boxComponent
+        BoxItem { }
+    }
 
+    //end mywon
     Rectangle {
         id:             videoBackground
         anchors.fill:   parent
         color:          "black"
         visible:        QGroundControl.videoManager.decoding
+
+        //myown
+        function videoRect() {
+            var vw = getWidth()
+            var vh = getHeight()
+
+            var ox = (width  - vw) / 2
+            var oy = (height - vh) / 2
+
+            return {
+                x: ox,
+                y: oy,
+                w: vw,
+                h: vh
+            }
+        }
+        QGCColoredImage{
+            id: iconAI
+            width: 30
+            height: 30
+            source: "/res/icons/creative.png"
+            fillMode: Image.PreserveAspectFit
+            color: aiserver&& aiserver.isRunning(idx)?"green":"red"
+            anchors.top: parent.top
+            anchors.topMargin: 60
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            MouseArea{
+                anchors.fill: parent
+                onClicked: {
+                    console.log("AI choose")
+                    aiserver.setIsRunning(idx,!aiserver.isRunning(idx))
+                    console.log("Tat chua ",aiserver.isRunning(idx))
+                    // if (aiserver.isRunning) {
+                    //         myTimer.start();
+                    //     } else {
+                    //         myTimer.stop();
+                    //     }
+                    // aiserver.toggleDetect(root.url)
+                }
+            }
+        }
+        Connections{
+            target: aiserver
+            function onDetectionReady(boxes,curidx) {
+                if (curidx!==idx||!aiserver.isRunning(curidx)) return;
+                console.log("Nhan roi nha",boxes.length, " Idx la ",idx)
+                currentBoxes=[]
+                currentBoxes=boxes
+            }
+            function onIsRunningChanged(curidx) {
+                if (idx!==curidx) return;
+                iconAI.color=aiserver&& aiserver.isRunning(idx)?"green":"red"
+                if (!aiserver.isRunning(idx))currentBoxes=[]
+                console.log("Idx change kia : ",curidx,",gia tri:",aiserver.isRunning(idx))
+            }
+        }
+
+        // AIServer{
+        //     id: aiserver
+        //     aiUrl: "127.0.0.1"
+        //     aiPort: 9001
+        //     onDetectionReady: function(boxes ){
+        //         console.log("Box length: ",boxes.length)
+        //         for (let i=0;i<boxes.length;i++) {
+        //             console.log("Box x haha: ",boxes[i].rect.x,boxes[i].rect.y,boxes[i].rect.width,boxes[i].rect.height)
+        //         }
+
+        //         currentBoxes=boxes
+        //         // boxComponent.createObject(overlay, {
+        //         //        x: box.x,
+        //         //        y: box.y,
+        //         //        w: box.w,
+        //         //        h: box.h,
+        //         //        label: box.label,
+        //         //        conf: box.conf
+        //         //    })
+        //         // console.log("Haha co nha")
+        //         // currentBoxes=rects
+        //         // console.log(rects)
+        //         // console.log("length=",rects.length)
+        //         // for (let i=0;i<rects.length;i++) {
+        //         //     console.log(rects[i])
+        //         //     console.log("ahaha")
+        //         //     console.log(rects[i].rect.x)
+        //         // }
+        //     }
+        //     onIsRunningChanged: {
+        //         if (!aiserver.isRunning) currentBoxes=[]
+        //     }
+
+        // }
+        // Rectangle {
+        //     x: 0
+        //     y: 0
+        //     width: getWidth()+4
+        //     height: getHeight()+4
+        //     anchors.centerIn: parent
+
+        //     color: "transparent"
+        //     border.color: "red"
+        //     border.width: 2
+        // }
+        Item{
+            id:overlay
+            width: getWidth()
+            height: getHeight()
+            anchors.centerIn: parent
+            z:1000
+
+            function createBox(box) {
+                var comp = Qt.createComponent("BoxItem.qml")
+                var obj = comp.createObject(overlay, {
+                    x: box.rect.x,
+                    y: box.rect.y,
+                    w: box.rect.w,
+                    h: box.rect.h,
+                    label: box.label,
+                    conf: box.confidence
+                })
+            }
+            Repeater {
+                model: currentBoxes
+
+                Rectangle {
+                    property var vr: videoBackground.videoRect()
+
+                    x: modelData.rect.x * parent.width
+                    y: modelData.rect.y * parent.height
+                    width: modelData.rect.width * parent.width
+                    height: modelData.rect.height * parent.height
+
+                    border.width: 2
+                    border.color: "red"
+                    color: "transparent"
+                    z: 1000//QGroundControl.zOrderWidgets+2
+
+                    Text {
+                        text: classNames[ modelData.index] + " " +
+                              (modelData.confidence * 100).toFixed(1) + "%"
+                        color: "red"
+                        anchors.bottom: parent.top
+                    }
+                }
+            }
+        }
+
+
+        //endmyown
         function getWidth() {
             if(_ar != 0.0){
                 if(_isMode_FIT_HEIGHT
@@ -121,6 +312,12 @@ Item {
                         });
                     }
                 }
+                // Khi videoContent được load xong, gửi sink sang C++
+                    // Component.onCompleted: {
+                    //     if (aiserver) {
+                    //         aiserver.videoSink = _videoContent.videoSink
+                    //     }
+                    // }
 
                 Rectangle {
                     color:  Qt.rgba(1,1,1,0.5)
@@ -163,7 +360,17 @@ Item {
             visible:            QGroundControl.videoManager.decoding
             sourceComponent:    videoBackgroundComponent
 
+
             property bool videoDisabled: QGroundControl.settingsManager.videoSettings.videoSource.rawValue === QGroundControl.settingsManager.videoSettings.disabledVideoSource
+            //myonw
+            onLoaded: {
+                if (aiserver&&_videoContent) {
+                    // aiserver.videoSink = _videoContent.videoSink
+                    console.log("Lam gi co nhi")
+                }
+            }
+
+            //endmyown
         }
 
         //-- Thermal Image

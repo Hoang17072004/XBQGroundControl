@@ -149,13 +149,13 @@ Item {
             fillMode: Image.PreserveAspectFit
             anchors.left: parent.right
         }
-        transform: [
-                Rotation {
-                    origin.x: width  / 2
-                    origin.y: height / 2
-                    angle:    -_rollAngle
-                    }
-            ]
+        // transform: [
+        //         Rotation {
+        //             origin.x: width  / 2
+        //             origin.y: height / 2
+        //             angle:    -_rollAngle
+        //             }
+        //     ]
     }
 
 

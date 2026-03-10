@@ -83,17 +83,21 @@ Rectangle{
         // }
 
         Rectangle{
+            color: "transparent"
+            Rectangle{
+                anchors.fill: parent
+                color: "#532013"
+                 opacity: 0.8
+            }
 
-            color: "#532013"
-            opacity: 0.8
             Layout.fillHeight: true
             Layout.preferredWidth: height
-            QGCColoredImage{
+            Image{
                 anchors.margins: 4
                 anchors.fill: parent
-                source: "/res/icons/tsallaloww1.png"
+                source: "/res/icons/mycompany.jpg"
                 // Layout.fillHeight: true
-                Layout.margins: 4
+                // Layout.margins: 4
                 // Layout.preferredHeight: 50
                 // Layout.alignment: Qt.AlignVCenter
                 // Layout.preferredWidth: height

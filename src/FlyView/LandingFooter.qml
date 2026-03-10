@@ -30,152 +30,6 @@ Rectangle{
     property int threshold2: _batterySettings.threshold2.rawValue
 
 
-    function _recalcLowestBatteryIdFromVoltage() {
-        if (_activeVehicle) {
-            // If there is only one battery then it is the lowest
-            if (_activeVehicle.batteries.count === 1) {
-                _lowestBatteryId = _activeVehicle.batteries.get(0).id.rawValue
-                _loweresBatteryValue=_activeVehicle.batteries.get(0).voltage.rawValue
-                return
-            }
-
-            // If we have valid voltage for all batteries we use that to determine lowest battery
-            let allHaveVoltage = true
-            for (var i = 0; i < _activeVehicle.batteries.count; i++) {
-                let battery = _activeVehicle.batteries.get(i)
-                if (isNaN(battery.voltage.rawValue)) {
-                    allHaveVoltage = false
-                    break
-                }
-            }
-            if (allHaveVoltage) {
-                let lowestBattery = _activeVehicle.batteries.get(0)
-                let lowestBatteryId = lowestBattery.id.rawValue
-                for (var i = 1; i < _activeVehicle.batteries.count; i++) {
-                    let battery = _activeVehicle.batteries.get(i)
-                    if (battery.voltage.rawValue < lowestBattery.voltage.rawValue) {
-                        lowestBattery = battery
-                        lowestBatteryId = battery.id.rawValue
-
-                    }
-                }
-                _loweresBatteryValue=lowestBattery.voltage.rawValue
-                _lowestBatteryId = lowestBatteryId
-                return
-            }
-        }
-
-        // Couldn't determine lowest battery, show all
-        _lowestBatteryId = -1
-    }
-
-    function _recalcLowestBatteryIdFromPercentage() {
-        if (_activeVehicle) {
-            // If there is only one battery then it is the lowest
-            if (_activeVehicle.batteries.count === 1) {
-                _lowestBatteryId = _activeVehicle.batteries.get(0).id.rawValue
-                _loweresBatteryValue=_activeVehicle.batteries.get(0).voltage.rawValue
-                _loweresBatteryPercent=_loweresBatteryValue
-                mainWindow.lowestbatterypercent=_loweresBatteryPercent
-                return
-            }
-
-            // If we have valid percentage for all batteries we use that to determine lowest battery
-            let allHavePercentage = true
-            for (var i = 0; i < _activeVehicle.batteries.count; i++) {
-                let battery = _activeVehicle.batteries.get(i)
-                if (isNaN(battery.percentRemaining.rawValue)) {
-                    allHavePercentage = false
-                    break
-                }
-            }
-            if (allHavePercentage) {
-                let lowestBattery = _activeVehicle.batteries.get(0)
-                let lowestBatteryId = lowestBattery.id.rawValue
-                for (var i = 1; i < _activeVehicle.batteries.count; i++) {
-                    let battery = _activeVehicle.batteries.get(i)
-                    if (battery.percentRemaining.rawValue < lowestBattery.percentRemaining.rawValue) {
-                        lowestBattery = battery
-                        lowestBatteryId = battery.id.rawValue
-
-                    }
-                }
-                _lowestBatteryId = lowestBatteryId
-                _loweresBatteryValue=lowestBattery.percentRemaining.rawValue
-                mainWindow.lowestbatterypercent=_loweresBatteryPercent
-                _loweresBatteryPercent=_loweresBatteryValue
-                return
-            }
-        }
-
-        // Couldn't determine lowest battery, show all
-        _lowestBatteryId = -1
-    }
-
-    function _recalcLowestBatteryIdFromChargeState() {
-        if (_activeVehicle) {
-            // If there is only one battery then it is the lowest
-            if (_activeVehicle.batteries.count === 1) {
-                _lowestBatteryId = _activeVehicle.batteries.get(0).id.rawValue
-                _loweresBatteryValue=_activeVehicle.batteries.get(0).chargeState.rawValue
-                return
-            }
-
-            // If we have valid chargeState for all batteries we use that to determine lowest battery
-            let allHaveChargeState = true
-            for (var i = 0; i < _activeVehicle.batteries.count; i++) {
-                let battery = _activeVehicle.batteries.get(i)
-                if (battery.chargeState.rawValue === MAVLink.MAV_BATTERY_CHARGE_STATE_UNDEFINED) {
-                    allHaveChargeState = false
-                    break
-                }
-            }
-            if (allHaveChargeState) {
-                let lowestBattery = _activeVehicle.batteries.get(0)
-                let lowestBatteryId = lowestBattery.id.rawValue
-                for (var i = 1; i < _activeVehicle.batteries.count; i++) {
-                    let battery = _activeVehicle.batteries.get(i)
-                    if (battery.chargeState.rawValue > lowestBattery.chargeState.rawValue) {
-                        lowestBattery = battery
-                        lowestBatteryId = battery.id.rawValue
-                    }
-                }
-                _lowestBatteryId = lowestBatteryId
-                _loweresBatteryValue=lowestBattery.chargeState.rawValue
-                return
-            }
-        }
-
-        // Couldn't determine lowest battery, show all
-        _lowestBatteryId = -1
-    }
-
-    function _recalcLowestBatteryId() {
-        if (!_activeVehicle || _activeVehicle.batteries.count === 0) {
-            _lowestBatteryId = -1
-            _loweresBatteryValue=0
-            return
-        }
-        if (_batterySettings.valueDisplay.rawValue === 0) {
-            // User wants percentage display so use that if available
-            _recalcLowestBatteryIdFromPercentage()
-        } else if (_batterySettings.valueDisplay.rawValue === 1) {
-            // User wants voltage display so use that if available
-            _recalcLowestBatteryIdFromVoltage()
-        }
-        // If we still dont have a lowest battery id then try charge state
-        if (_lowestBatteryId === -1) {
-            _recalcLowestBatteryIdFromChargeState()
-        }
-    }
-
-    Component.onCompleted: _recalcLowestBatteryId()
-
-    Connections {
-        target: _activeVehicle ? _activeVehicle.batteries : null
-        function onCountChanged() {_recalcLowestBatteryId() }
-    }
-
     //end from  battery
 
 
@@ -344,59 +198,32 @@ Rectangle{
                             width: height
                             color:  "#555555"
                             radius: width/2
-                            ColumnLayout{
-                                spacing: 0
+                            Row{
                                 anchors.centerIn: parent
-
-
-                                QGCColoredImage{
-                                    color: "white"
-                                    Layout.preferredWidth: 24
-                                    Layout.preferredHeight: 12
-                                    // fillMode: Image.PreserveAspectFit
-                                    id:batteryimage
-                                    fillMode: Image.PreserveAspectFit
-                                    source: "/res/icons/battery.svg"
-                                    Rectangle{
-                                        anchors.top: parent.top
-                                        anchors.topMargin: 2
-                                        anchors.bottom: parent.bottom
-                                        anchors.bottomMargin: 2
-                                        // height: parent.implicitHeight -4//*0.4
-                                        // anchors.topMargin: -1
-                                        anchors.left: parent.left
-                                        anchors.leftMargin: 2
-                                        // anchors.verticalCenter: parent.verticalCenter
-                                        color: "white"
-                                        width: Math.min(parent.width*_loweresBatteryPercent/100.0,parent.width-10)
-                                        // topLeftRadius: 2
-                                        // topRightRadius: 2
-                                        radius: 2
-
-                                    }
+                                height: 30//parent.height
+                                width:26
+                                // height: parent.width
+                                MyBatteryIndicator{
+                                    _expand: false
+                                    // anchors.centerIn: parent
+                                    // width: 50
+                                    // height: 50
                                 }
-                                RowLayout {
-                                    id:             batteryIndicatorRow
-                                    // anchors.top:    parent.top
-                                    // anchors.bottom: parent.bottom
-                                    spacing:        ScreenTools.defaultFontPixelWidth / 2
-
-                                    Repeater {
-                                        model: _activeVehicle ? _activeVehicle.batteries : 0
-
-                                        Loader {
-                                            Layout.fillHeight:  true
-                                            sourceComponent:    batteryVisual
-                                            visible:            control._lowestBatteryId === -1 || object.id.rawValue === control._lowestBatteryId || !control._batterySettings.consolidateMultipleBatteries.rawValue
-
-                                            property var battery: object
-                                        }
-                                    }
-                                }
-
-
-
                             }
+
+
+
+                            // ColumnLayout{
+                            //     spacing: 0
+                            //     anchors.centerIn: parent
+
+
+
+
+
+
+
+                            // }
 
                         }
                     }
@@ -526,152 +353,5 @@ Rectangle{
         }
     }
 
-    Component {
-        id: batteryVisual
 
-        Row {
-            Layout.fillHeight:  true
-            spacing:            ScreenTools.defaultFontPixelWidth / 4
-            // anchors.centerIn: parent
-            Layout.alignment: Qt.AlignHCenter
-            function getBatteryColor() {
-                switch (battery.chargeState.rawValue) {
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_OK:
-                        if (!isNaN(battery.percentRemaining.rawValue)) {
-                            if (battery.percentRemaining.rawValue > threshold1) {
-                                return qgcPal.colorGreen
-                            } else if (battery.percentRemaining.rawValue > threshold2) {
-                                return qgcPal.colorYellowGreen
-                            } else {
-                                return qgcPal.colorYellow
-                            }
-                        } else {
-                            return qgcPal.text
-                        }
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_LOW:
-                        return qgcPal.colorOrange
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_CRITICAL:
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_EMERGENCY:
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_FAILED:
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_UNHEALTHY:
-                        return qgcPal.colorRed
-                    default:
-                        return qgcPal.text
-                }
-            }
-
-            function getBatterySvgSource() {
-                switch (battery.chargeState.rawValue) {
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_OK:
-                        if (!isNaN(battery.percentRemaining.rawValue)) {
-                            if (battery.percentRemaining.rawValue > threshold1) {
-                                return "/qmlimages/BatteryGreen.svg"
-                            } else if (battery.percentRemaining.rawValue > threshold2) {
-                                return "/qmlimages/BatteryYellowGreen.svg"
-                            } else {
-                                return "/qmlimages/BatteryYellow.svg"
-                            }
-                        }
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_LOW:
-                        return "/qmlimages/BatteryOrange.svg" // Low with orange svg
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_CRITICAL:
-                        return "/qmlimages/BatteryCritical.svg" // Critical with red svg
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_EMERGENCY:
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_FAILED:
-                    case MAVLink.MAV_BATTERY_CHARGE_STATE_UNHEALTHY:
-                        return "/qmlimages/BatteryEMERGENCY.svg" // Exclamation mark
-                    default:
-                        return "/qmlimages/Battery.svg" // Fallback if percentage is unavailable
-                }
-            }
-
-            function getBatteryPercentageText() {
-                if (!isNaN(battery.percentRemaining.rawValue)) {
-                    if (battery.percentRemaining.rawValue > 98.9) {
-                        return qsTr("100%")
-                    } else {
-                        return battery.percentRemaining.valueString + battery.percentRemaining.units
-                    }
-                } else if (!isNaN(battery.voltage.rawValue)) {
-                    return battery.voltage.valueString + battery.voltage.units
-                } else if (battery.chargeState.rawValue !== MAVLink.MAV_BATTERY_CHARGE_STATE_UNDEFINED) {
-                    return battery.chargeState.enumStringValue
-                }
-                return qsTr("n/a")
-            }
-
-            function getBatteryVoltageText() {
-                if (!isNaN(battery.voltage.rawValue)) {
-                    return battery.voltage.valueString + battery.voltage.units
-                } else if (battery.chargeState.rawValue !== MAVLink.MAV_BATTERY_CHARGE_STATE_UNDEFINED) {
-                    return battery.chargeState.enumStringValue
-                }
-                return qsTr("n/a")
-            }
-
-            Timer {
-                id:         debounceRecalcTimer
-                interval:   50
-                running:    false
-                repeat:     false
-                onTriggered: {
-                    control._recalcLowestBatteryId()
-                }
-            }
-            Connections {
-                target: battery.percentRemaining
-                function onRawValueChanged() {
-                    debounceRecalcTimer.restart()
-                }
-            }
-            Connections {
-                target: battery.voltage
-                function onRawValueChanged() {
-                    debounceRecalcTimer.restart()
-                }
-            }
-            Connections {
-                target: battery.chargeState
-                function onRawValueChanged() {
-                    debounceRecalcTimer.restart()
-                }
-            }
-
-           //  QGCColoredImage {
-           //      anchors.top:        parent.top
-           //      anchors.bottom:     parent.bottom
-           //      width:              height
-           //      sourceSize.width:   width
-           //      source:             getBatterySvgSource()
-           //      fillMode:           Image.PreserveAspectFit
-           //      color:              getBatteryColor()
-           //  }
-
-           // ColumnLayout {
-           //      id:                     batteryInfoColumn
-           //      anchors.top:            parent.top
-           //      anchors.bottom:         parent.bottom
-           //      spacing:                0
-            QGCLabel {
-                // anchors.centerIn: parent
-                Layout.alignment:       Qt.AlignHCenter
-                font.pointSize:         8//_showBoth ? ScreenTools.defaultFontPointSize : ScreenTools.mediumFontPointSize
-                color:                 "white"// qgcPal.windowTransparentText
-                text:                   getBatteryPercentageText()
-
-                visible:                true//_showBoth ||_showVoltage
-            }
-
-
-
-           //      QGCLabel {
-           //          Layout.alignment:       Qt.AlignHCenter
-           //          font.pointSize:         _showBoth ? ScreenTools.defaultFontPointSize : ScreenTools.mediumFontPointSize
-           //          color:                  qgcPal.windowTransparentText
-           //          text:                   getBatteryVoltageText()
-           //          visible:                _showBoth || _showVoltage
-           //      }
-           //  }
-        }
-    }
 }

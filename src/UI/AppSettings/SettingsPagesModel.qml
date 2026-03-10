@@ -10,6 +10,12 @@ ListModel {
         iconUrl: "qrc:/res/QGCLogoWhite.svg"
         pageVisible: function() { return true }
     }
+    ListElement {
+        name: qsTr("Others")
+        url: "qrc:/qml/QGroundControl/AppSettings/OtherSettings.qml"
+        iconUrl: "qrc:/res/icons/tsallaloww1.png"
+        pageVisible: function() { return true }
+    }
 
     ListElement {
         name: qsTr("Fly View")

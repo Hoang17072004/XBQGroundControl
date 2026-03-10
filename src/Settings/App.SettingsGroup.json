@@ -270,6 +270,24 @@
     "shortDesc": "AirLink Password",
     "type": "string",
     "default": ""
+},
+{
+    "name": "authenticateUrl",
+    "shortDesc": "authenticate Url",
+    "type": "string",
+    "default": ""
+},
+{
+    "name": "loginUrl",
+    "shortDesc": "Login Url",
+    "type": "string",
+    "default": ""
+},
+{
+    "name": "modelPath",
+    "shortDesc": "Model Path on local system",
+    "type": "string",
+    "default": ""
 }
 ]
 }

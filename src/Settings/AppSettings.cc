@@ -126,6 +126,11 @@ DECLARE_SETTINGSFACT(AppSettings, enforceChecklist)
 DECLARE_SETTINGSFACT(AppSettings, enableMultiVehiclePanel)
 DECLARE_SETTINGSFACT(AppSettings, tiandituToken)
 DECLARE_SETTINGSFACT(AppSettings, mapboxToken)
+//myown
+DECLARE_SETTINGSFACT(AppSettings, loginUrl)
+DECLARE_SETTINGSFACT(AppSettings, authenticateUrl)
+DECLARE_SETTINGSFACT(AppSettings, modelPath)
+//endmyown
 DECLARE_SETTINGSFACT(AppSettings, mapboxAccount)
 DECLARE_SETTINGSFACT(AppSettings, mapboxStyle)
 DECLARE_SETTINGSFACT(AppSettings, esriToken)

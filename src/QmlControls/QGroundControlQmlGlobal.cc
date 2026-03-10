@@ -49,6 +49,9 @@ QGroundControlQmlGlobal::QGroundControlQmlGlobal(QObject *parent)
     , _settingsManager(SettingsManager::instance())
     , _corePlugin(QGCCorePlugin::instance())
     , _globalPalette(new QGCPalette(this))
+//myonw
+      ,m_aiserver(AIServer::getInstance())
+//endmyown
 #ifndef QGC_NO_SERIAL_LINK
     , _gpsRtkFactGroup(GPSManager::instance()->gpsRtk()->gpsRtkFactGroup())
 #endif
@@ -359,4 +362,17 @@ bool QGroundControlQmlGlobal::categoryLoggingOn(const QString &category)
 void QGroundControlQmlGlobal::disableAllLoggingCategories()
 {
     QGCLoggingCategoryManager::instance()->disableAllCategories();
+}
+
+AIServer *QGroundControlQmlGlobal::aiserver() const
+{
+    return m_aiserver;
+}
+
+void QGroundControlQmlGlobal::setAiserver(AIServer *newAiserver)
+{
+    if (m_aiserver == newAiserver)
+        return;
+    m_aiserver = newAiserver;
+    emit aiserverChanged();
 }

@@ -1,4 +1,5 @@
 #include "VideoManager.h"
+#include <gst/gstelement.h>
 #include "AppSettings.h"
 #include "MavlinkCameraControl.h"
 #include "MultiVehicleManager.h"
@@ -25,7 +26,10 @@
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
 #include <QtCore/QTimer>
-
+#include <GstVideoReceiver.h>
+//myown
+#include "AIServer.h"
+//endmyown
 QGC_LOGGING_CATEGORY(VideoManagerLog, "Video.VideoManager")
 
 static constexpr const char *kFileExtension[VideoReceiver::FILE_FORMAT_MAX + 1] = {
@@ -703,13 +707,11 @@ void VideoManager::_startReceiver(VideoReceiver *receiver)
 
     receiver->start(timeout);
 }
-void VideoManager::reloadVideo(const QString &receivername,int idx) {
-    // if (!widget) return;
-
+void VideoManager::reloadVideo(const QString &receivername,int idx,int videoindex) {
     VideoReceiver* receiver = nullptr;
     int index = -1;
 
-            // 1. Tìm receiver cũ trong danh sách quản lý của VideoManager
+    // 1. Tìm receiver cũ trong danh sách quản lý của VideoManager
     for (int i = 0; i < _videoReceivers.count(); ++i) {
         if (_videoReceivers[i]->name() == receivername) {
             receiver = _videoReceivers[i];
@@ -721,31 +723,59 @@ void VideoManager::reloadVideo(const QString &receivername,int idx) {
     if (receiver) {
         qDebug() << "Reloading Receiver:" << receivername << "on new widget";
 
-                // 2. Dừng ngay việc giải mã và dừng pipeline GStreamer
-        receiver->stopDecoding();
-        receiver->stop();
+        // 2. Dừng decoding trước (sẽ remove probe và cleanup)
+        if (receiver->started()) {
+            receiver->stopDecoding();
+        }
+        
+        // 3. Dừng pipeline GStreamer
+        if (receiver->started()) {
+            receiver->stop();
+        }
 
-                // 3. QUAN TRỌNG: Ngắt toàn bộ các kết nối Signal/Slot cũ
-                // để các lambda trong _initVideoReceiver cũ không bị gọi chồng chéo
-        receiver->disconnect();
+        // 4. QUAN TRỌNG: Ngắt RIÊNG TỪ VideoManager, GIỮ LẠI internal receiver connections
+        // Không dùng receiver->disconnect() vì sẽ xóa cả probe signal!
+        disconnect(receiver, nullptr, this, nullptr);
 
-                // 4. Gỡ khỏi danh sách tạm thời để tránh lỗi "already initialized"
-        // _videoReceivers.removeAt(index);
-
-                // 5. Làm sạch Sink cũ
+        // 5. Làm sạch Sink cũ
         if (receiver->sink()) {
             receiver->setSink(nullptr);
         }
 
-                // 6. Gán widget mới và đồng bộ ObjectName (để findChild bên trong _init chạy đúng)
-        // widget->setObjectName(receivername);
-        // receiver->setWidget(widget);
+        // 6. Tìm widget mới
+        QList<QQuickItem*> widgets = _mainWindow->findChildren<QQuickItem*>(receiver->name());
+        if (widgets.count() < idx + 1) {
+            qCCritical(VideoManagerLog) << "Không tìm thấy đủ widget cho" << receiver->name() << "index" << idx;
+            return;
+        }
+        
+        QQuickItem* newWidget = widgets.at(idx);
+        if (!newWidget) {
+            qCCritical(VideoManagerLog) << "Widget NULL cho" << receiver->name();
+            return;
+        }
+        
+        // 7. Gán widget mới
+        receiver->setWidget(newWidget);
+        
+        // 8. Tạo sink mới
+        void *newSink = QGCCorePlugin::instance()->createVideoSink(receiver->widget(), receiver);
+        if (!newSink) {
+            qCCritical(VideoManagerLog) << "createVideoSink() failed for" << receiver->name();
+            return;
+        }
+        receiver->setSink(newSink);
 
-                // 7. Gọi lại hàm Init gốc của QGC
-                // Hàm này sẽ thiết lập lại toàn bộ Signal/Slot mới và gọi _startReceiver
-        _initVideoReceiver1(receiver, _mainWindow,idx);
+        // 9. Reconnect signals từ VideoManager (KHÔNG reconnect internal probe signals)
+        _reconnectReceiverSignals(receiver, videoindex);
 
-        qDebug() << "Reload Video Process Triggered for" << receivername;
+        // 10. Restart video stream
+        if (hasVideo() && !receiver->uri().isEmpty()) {
+            qDebug() << "Restarting video stream for" << receivername;
+            _startReceiver(receiver);
+        }
+
+        qDebug() << "Reload Video Complete for" << receivername;
     }
 }
 //myown
@@ -871,6 +901,59 @@ void VideoManager::_initVideoReceiver1(VideoReceiver *receiver, QQuickWindow *wi
     if (hasVideo()) {
         _startReceiver(receiver);
     }
+
+    //for ai
+    // Tạo một timer riêng cho AI (ví dụ 5-10 FPS)
+    // QTimer* aiTimer = new QTimer(receiver);
+    AIServer *aiserver=AIServer::getInstance();
+    qDebug()<<"CO qua day videomanager cua toi";
+    // connect(aiserver,&AIServer::isRunningChanged,this,[aiserver,aiTimer,idx]{
+    //     qDebug()<<"CO signal change "<<aiserver->isRunning();
+    //     if (aiserver->isRunning(idx)) aiTimer->start(100);
+    //     else aiTimer->stop();
+    // });
+    // connect(aiTimer, &QTimer::timeout, this, [receiver, aiserver,idx]() {
+    //     // AIServer *aiserver=AIServer::getInstance();
+    //     if (!aiserver->isRunning(idx)) return;
+    //     if (aiserver->isProcessing(idx)) return;
+    //     // if (!aiserver->ispro)
+    //     qDebug()<<"Vao trong timer";
+    //             // Lấy property "last-sample" từ GstElement (sink)
+    //     GstElement* sink = (GstElement*)receiver->sink();
+    //     if (sink) {
+    //         // BẮT BUỘC: Bật chế độ giữ lại sample cuối cùng
+    //         g_object_set(sink, "enable-last-sample", TRUE, NULL);
+    //         qDebug() << "Đã kích hoạt enable-last-sample cho sink";
+    //     }
+    //     GstSample* sample = nullptr;
+    //     g_object_get(sink, "last-sample", &sample, NULL);
+
+    //     if (sample) {
+    //         // Gửi sample này qua AIServer để xử lý
+    //         qDebug()<<"Bat dau gui sample";
+    //         aiserver->processSample(sample,idx);
+    //         gst_sample_unref(sample); // Quan trọng: Phải giải phóng sample
+    //     } else {
+    //         qDebug()<<"Sample rong a";
+    //     }
+    // });
+    connect(receiver, &VideoReceiver::newVideoFrame, this, [this,aiserver,idx ](void* gstSamplePtr) {
+        GstSample* sample = static_cast<GstSample*>(gstSamplePtr);
+
+        // Kiểm tra AI có đang xử lý không
+        if (aiserver->isProcessing(idx)) {
+            gst_sample_unref(sample); // Unref vì không xử lý
+            return;
+        }
+
+        // Gửi sample cho AI xử lý
+        aiserver->processSample(sample, idx);
+
+        // PHẢI unref sau khi processSample return
+        // Sample chỉ valid trong scope này
+        gst_sample_unref(sample);
+    });
+    // aiTimer->start(100); // 10 FPS
 }
 void VideoManager::_initVideoReceiver(VideoReceiver *receiver, QQuickWindow *window)
 {
@@ -883,6 +966,10 @@ void VideoManager::_initVideoReceiver(VideoReceiver *receiver, QQuickWindow *win
         qCCritical(VideoManagerLog) << "stream widget not found" << receiver->name();
     }
     receiver->setWidget(widget);
+    int idx=0;
+    for (int i=0;i<_videoReceivers.length();i++) {
+        if (receiver==_videoReceivers[i]) idx=i;
+    }
 
     void *sink = QGCCorePlugin::instance()->createVideoSink(receiver->widget(), receiver);
     if (!sink) {
@@ -989,6 +1076,183 @@ void VideoManager::_initVideoReceiver(VideoReceiver *receiver, QQuickWindow *win
     if (hasVideo()) {
         _startReceiver(receiver);
     }
+    //myown
+    //for ai
+    // Tạo một timer riêng cho AI (ví dụ 5-10 FPS)
+    // QTimer* aiTimer = new QTimer(receiver);
+    AIServer *aiserver=AIServer::getInstance();
+    qDebug()<<"CO qua day videomanager cua toi";
+    // connect(aiserver,&AIServer::isRunningChanged,this,[aiserver,aiTimer,idx]{
+    //     qDebug()<<"CO signal change "<<aiserver->isRunning();
+    //     if (aiserver->isRunning(idx)) aiTimer->start(100);
+    //     else aiTimer->stop();
+    // });
+    // connect(aiTimer, &QTimer::timeout, this, [receiver, aiserver,idx]() {
+    //     // AIServer *aiserver=AIServer::getInstance();
+    //     if (!aiserver->isRunning(idx)) return;
+    //     if (aiserver->isProcessing(idx)) return;
+    //     qDebug()<<"Vao trong timer";
+    //                                     // Lấy property "last-sample" từ GstElement (sink)
+    //     GstElement* sink = (GstElement*)receiver->sink();
+    //     if (sink) {
+    //         // BẮT BUỘC: Bật chế độ giữ lại sample cuối cùng
+    //         g_object_set(sink, "enable-last-sample", TRUE, NULL);
+    //         qDebug() << "Đã kích hoạt enable-last-sample cho sink";
+    //     }
+    //     GstSample* sample = nullptr;
+    //     g_object_get(sink, "last-sample", &sample, NULL);
+
+    //     if (sample) {
+    //         // Gửi sample này qua AIServer để xử lý
+    //         qDebug()<<"Bat dau gui sample";
+    //         aiserver->processSample(sample,idx);
+    //         gst_sample_unref(sample); // Quan trọng: Phải giải phóng sample
+    //     } else {
+    //         qDebug()<<"Sample rong a";
+    //     }
+    // });
+    // Kết nối signal để nhận frame mới
+    connect(receiver, &VideoReceiver::newVideoFrame, this, [this,aiserver,idx ](void* gstSamplePtr) {
+        GstSample* sample = static_cast<GstSample*>(gstSamplePtr);
+
+        // Kiểm tra AI có đang xử lý không
+        if (aiserver->isProcessing(idx)||!aiserver->isRunning(idx)) {
+            gst_sample_unref(sample); // Unref vì không xử lý
+            return;
+        }
+
+        // Gửi sample cho AI xử lý
+        aiserver->processSample(sample, idx);
+
+        // PHẢI unref sau khi processSample return
+        // Sample chỉ valid trong scope này
+        gst_sample_unref(sample);
+    });
+    //endmyown
+}
+
+void VideoManager::_reconnectReceiverSignals(VideoReceiver *receiver, int idx)
+{
+    if (!receiver) {
+        qCCritical(VideoManagerLog) << "VideoReceiver is NULL";
+        return;
+    }
+
+    qCDebug(VideoManagerLog) << "Reconnecting signals for" << receiver->name();
+
+    // Reconnect tất cả signals từ VideoManager (copy từ _initVideoReceiver1)
+    (void) connect(receiver, &VideoReceiver::onStartComplete, this, [this, receiver](VideoReceiver::STATUS status) {
+        if (!receiver) {
+            return;
+        }
+
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "Start complete, status:" << status;
+        switch (status) {
+            case VideoReceiver::STATUS_OK:
+                receiver->setStarted(true);
+                if (receiver->sink()) {
+                    receiver->startDecoding(receiver->sink());
+                }
+                break;
+            case VideoReceiver::STATUS_INVALID_URL:
+            case VideoReceiver::STATUS_INVALID_STATE:
+                break;
+            default:
+                _restartVideo(receiver);
+                break;
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::onStopComplete, this, [this, receiver](VideoReceiver::STATUS status) {
+        qCDebug(VideoManagerLog) << "Stop complete" << receiver->name() << receiver->uri()  << ", status:" << status;
+        receiver->setStarted(false);
+        if (status == VideoReceiver::STATUS_INVALID_URL) {
+            qCDebug(VideoManagerLog) << "Invalid video URL. Not restarting";
+        } else {
+            QTimer::singleShot(1000, receiver, [this, receiver]() {
+                qCDebug(VideoManagerLog) << "Restarting video receiver" << receiver->name() << receiver->uri();
+                _startReceiver(receiver);
+            });
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::streamingChanged, this, [this, receiver](bool active) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "streaming changed, active:" << (active ? "yes" : "no");
+        if (!receiver->isThermal()) {
+            _streaming = active;
+            emit streamingChanged();
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::decodingChanged, this, [this, receiver](bool active) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "decoding changed, active:" << (active ? "yes" : "no");
+        if (!receiver->isThermal()) {
+            _decoding = active;
+            emit decodingChanged();
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::recordingChanged, this, [this, receiver](bool active) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "recording changed, active:" << (active ? "yes" : "no");
+        if (!receiver->isThermal()) {
+            _recording = active;
+            if (!active) {
+                _subtitleWriter->stopCapturingTelemetry();
+            }
+            emit recordingChanged(_recording);
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::recordingStarted, this, [this, receiver](const QString &filename) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "recording started";
+        if (!receiver->isThermal()) {
+            _subtitleWriter->startCapturingTelemetry(filename, videoSize());
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::videoSizeChanged, this, [this, receiver](QSize size) {
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "resized. New resolution:" << size.width() << "x" << size.height();
+        if (!receiver->isThermal()) {
+            _videoSize = size;
+            emit videoSizeChanged();
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::onTakeScreenshotComplete, this, [receiver](VideoReceiver::STATUS status) {
+        if (status == VideoReceiver::STATUS_OK) {
+            qCDebug(VideoManagerLog) << "Video" << receiver->name() << "screenshot taken";
+        } else {
+            qCWarning(VideoManagerLog) << "Video" << receiver->name() << "screenshot failed";
+        }
+    });
+
+    (void) connect(receiver, &VideoReceiver::videoStreamInfoChanged, this, [this, receiver]() {
+        const QGCVideoStreamInfo *videoStreamInfo = receiver->videoStreamInfo();
+        qCDebug(VideoManagerLog) << "Video" << receiver->name() << "stream info:" << (videoStreamInfo ? "received" : "lost");
+
+        (void) _updateAutoStream(receiver);
+    });
+
+    // Reconnect AI signal
+    AIServer *aiserver = AIServer::getInstance();
+    connect(receiver, &VideoReceiver::newVideoFrame, this, [this, aiserver, idx](void* gstSamplePtr) {
+        GstSample* sample = static_cast<GstSample*>(gstSamplePtr);
+
+        // Kiểm tra AI có đang xử lý không
+        // qDebug()<<"CHeck isprocessing: "<<aiserver->isProcessing(idx)<<",isRunning: "<<aiserver->isRunning(idx)<<",idx="<<idx;
+        if (aiserver->isProcessing(idx) || !aiserver->isRunning(idx)) {
+            gst_sample_unref(sample); // Unref vì không xử lý
+            return;
+        }
+
+        // Gửi sample cho AI xử lý
+        aiserver->processSample(sample, idx);
+
+        // PHẢI unref sau khi processSample return
+        gst_sample_unref(sample);
+    });
+
+    qCDebug(VideoManagerLog) << "Signals reconnected for" << receiver->name();
 }
 
 void VideoManager::startVideo()

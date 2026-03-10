@@ -49,6 +49,11 @@ public:
     DEFINE_SETTINGFACT(firstRunPromptIdsShown)
     DEFINE_SETTINGFACT(loginAirLink)
     DEFINE_SETTINGFACT(passAirLink)
+    //myown
+    DEFINE_SETTINGFACT(loginUrl)
+    DEFINE_SETTINGFACT(authenticateUrl)
+    DEFINE_SETTINGFACT(modelPath)
+    //endmyown
 
     Q_PROPERTY(QString missionSavePath          READ missionSavePath            NOTIFY savePathsChanged)
     Q_PROPERTY(QString parameterSavePath        READ parameterSavePath          NOTIFY savePathsChanged)

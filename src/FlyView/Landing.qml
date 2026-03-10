@@ -59,6 +59,7 @@ Rectangle {
                 Layout.fillHeight: true
                 noVideoImage: "/res/icons/imagetree.jpg"
                 videoobjectname: "videoContent"
+                idx:0
             }
             FlightDisplayViewVideo{
                 id:flightdisplayviewvideo2
@@ -66,6 +67,7 @@ Rectangle {
                 Layout.fillHeight: true
                 noVideoImage: "/res/icons/imagececius.png"
                 videoobjectname:"secondvideoContent"
+                idx: 2
             }
         }
         LandingFooter{

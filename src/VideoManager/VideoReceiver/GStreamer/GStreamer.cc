@@ -13,6 +13,10 @@
 
 #include <gst/gst.h>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 QGC_LOGGING_CATEGORY(GStreamerLog, "Video.GStreamer")
 QGC_LOGGING_CATEGORY(GStreamerDecoderRanksLog, "Video.GStreamerDecoderRanks")
 QGC_LOGGING_CATEGORY_ON(GStreamerAPILog, "Video.GStreamerAPI")
@@ -66,20 +70,77 @@ void _registerPlugins()
         GST_PLUGIN_STATIC_REGISTER(applemedia);
     #endif
         GST_PLUGIN_STATIC_REGISTER(coreelements);
-    #ifdef GST_PLUGIN_d3d_FOUND
-        GST_PLUGIN_STATIC_REGISTER(d3d);
+        
+    // Check Windows version for DirectX plugins (may crash on Windows 10)
+    #ifdef Q_OS_WIN
+        bool allowDirectXPlugins = false;  // Default: DISABLE DirectX plugins for safety
+        
+        qCDebug(GStreamerLog) << "Checking Windows version for DirectX plugin compatibility...";
+        
+        try {
+            // Use RtlGetVersion to get TRUE Windows version (not affected by compatibility shims)
+            typedef LONG (WINAPI* RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
+            
+            HMODULE hNtdll = GetModuleHandleW(L"ntdll.dll");
+            if (!hNtdll) {
+                qCWarning(GStreamerLog) << "Failed to load ntdll.dll - Disabling DirectX plugins for safety";
+            } else {
+                RtlGetVersionPtr RtlGetVersion = (RtlGetVersionPtr)GetProcAddress(hNtdll, "RtlGetVersion");
+                if (!RtlGetVersion) {
+                    qCWarning(GStreamerLog) << "Failed to get RtlGetVersion - Disabling DirectX plugins for safety";
+                } else {
+                    RTL_OSVERSIONINFOW osvi = {};
+                    osvi.dwOSVersionInfoSize = sizeof(osvi);
+                    
+                    if (RtlGetVersion(&osvi) == 0) {
+                        qCDebug(GStreamerLog) << "Windows Version - Major:" << osvi.dwMajorVersion 
+                                             << "Minor:" << osvi.dwMinorVersion 
+                                             << "Build:" << osvi.dwBuildNumber;
+                        
+                        // Windows 11 is build 22000+, Windows 10 is build < 22000
+                        bool isWin11OrNewer = (osvi.dwMajorVersion > 10) || 
+                                              (osvi.dwMajorVersion == 10 && osvi.dwBuildNumber >= 22000);
+                        
+                        if (isWin11OrNewer) {
+                            qCDebug(GStreamerLog) << "Detected Windows 11 or newer - Enabling DirectX plugins";
+                            allowDirectXPlugins = true;
+                        } else {
+                            qCWarning(GStreamerLog) << "Detected Windows 10 or older (Build:" << osvi.dwBuildNumber 
+                                                   << ") - Disabling DirectX plugins to prevent crash";
+                            allowDirectXPlugins = false;
+                        }
+                    } else {
+                        qCWarning(GStreamerLog) << "RtlGetVersion failed - Disabling DirectX plugins for safety";
+                    }
+                }
+            }
+        } catch (...) {
+            qCCritical(GStreamerLog) << "Exception during Windows version check - Disabling DirectX plugins";
+            allowDirectXPlugins = false;
+        }
+        
+        if (allowDirectXPlugins) {
+            qCDebug(GStreamerLog) << "Registering DirectX plugins...";
+            
+            #ifdef GST_PLUGIN_d3d_FOUND
+                GST_PLUGIN_STATIC_REGISTER(d3d);
+            #endif
+            #ifdef GST_PLUGIN_d3d11_FOUND
+                GST_PLUGIN_STATIC_REGISTER(d3d11);
+            #endif
+            #ifdef GST_PLUGIN_d3d12_FOUND
+                GST_PLUGIN_STATIC_REGISTER(d3d12);
+            #endif
+            #ifdef GST_PLUGIN_dxva_FOUND
+                GST_PLUGIN_STATIC_REGISTER(dxva);
+            #endif
+        } else {
+            qCDebug(GStreamerLog) << "DirectX plugins skipped";
+        }
     #endif
-    #ifdef GST_PLUGIN_d3d11_FOUND
-        GST_PLUGIN_STATIC_REGISTER(d3d11);
-    #endif
-    #ifdef GST_PLUGIN_d3d12_FOUND
-        GST_PLUGIN_STATIC_REGISTER(d3d12);
-    #endif
+    
     #ifdef GST_PLUGIN_dav1d_FOUND
         GST_PLUGIN_STATIC_REGISTER(dav1d);
-    #endif
-    #ifdef GST_PLUGIN_dxva_FOUND
-        GST_PLUGIN_STATIC_REGISTER(dxva);
     #endif
         GST_PLUGIN_STATIC_REGISTER(isomp4);
         GST_PLUGIN_STATIC_REGISTER(libav);

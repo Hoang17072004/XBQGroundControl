@@ -175,21 +175,23 @@ ApplicationWindow {
     //     }
     property int lowestbatterypercent:0
     property bool streetmapActive: false
+    property var aiserver: QGroundControl.aiserver
     // onStreetmapActiveChanged:
     // }
 
     onIsflyviewChanged: {
+        aiserver.turnOffAIAllVideos();
         if (!isflyview){
             console.log("Change to Landing")
 
-            QGroundControl.videoManager.reloadVideo("videoContent",1)
-            QGroundControl.videoManager.reloadVideo("secondvideoContent",1)
+            QGroundControl.videoManager.reloadVideo("videoContent",1,0)
+            QGroundControl.videoManager.reloadVideo("secondvideoContent",1,2)
 
 
         } else {
             console.log("Change to Flyview")
-            QGroundControl.videoManager.reloadVideo("videoContent",0)
-            QGroundControl.videoManager.reloadVideo("secondvideoContent",0)
+            QGroundControl.videoManager.reloadVideo("videoContent",0,0)
+            QGroundControl.videoManager.reloadVideo("secondvideoContent",0,2)
         }
 
 
