@@ -124,6 +124,7 @@ void VideoManager::_initAfterQmlIsReady()
         "secondvideoContent"
 
     };
+    int idx=0;
     for (const QString &streamName : videoStreamList) {
         VideoReceiver *receiver = QGCCorePlugin::instance()->createVideoReceiver(this);
         if (!receiver) {
@@ -131,7 +132,8 @@ void VideoManager::_initAfterQmlIsReady()
         }
         receiver->setName(streamName);
 
-        _initVideoReceiver(receiver, _mainWindow);
+        _initVideoReceiver1(receiver, _mainWindow,idx);
+        idx++;
     }
 }
 //myown
@@ -781,16 +783,11 @@ void VideoManager::reloadVideo(const QString &receivername,int idx,int videoinde
 //myown
 void VideoManager::_initVideoReceiver1(VideoReceiver *receiver, QQuickWindow *window,int idx){
     // Tìm tất cả các item có objectName trùng với receiver->name()
-    QList<QQuickItem*> widgets = window->findChildren<QQuickItem*>(receiver->name());
-
-    if (widgets.count() < idx+1) {
-        qCCritical(VideoManagerLog) << "Không tìm thấy đủ 2 widget cho" << receiver->name();
-        return;
-        // Xử lý fallback lấy cái đầu tiên nếu chỉ có 1
+    if (_videoReceivers.contains(receiver)) {
+        qCWarning(VideoManagerLog) << "Receiver already initialized";
     }
 
-            // Giả sử bạn muốn lấy cái thứ 2 (index 1)
-    QQuickItem* widget = widgets.at(idx);//(widgets.count() >= 2) ? widgets.at(1) : (widgets.isEmpty() ? nullptr : widgets.at(0));
+    QQuickItem *widget = window->findChild<QQuickItem*>(receiver->name());
     if (!widget) {
         qCCritical(VideoManagerLog) << "stream widget not found" << receiver->name();
     }
@@ -941,7 +938,8 @@ void VideoManager::_initVideoReceiver1(VideoReceiver *receiver, QQuickWindow *wi
         GstSample* sample = static_cast<GstSample*>(gstSamplePtr);
 
         // Kiểm tra AI có đang xử lý không
-        if (aiserver->isProcessing(idx)) {
+        // if (idx==2) qDebug()<<"Co idx =2 ma,"<<aiserver->isProcessing(idx)<<","<<aiserver->isRunning(idx);
+        if (aiserver->isProcessing(idx)||!aiserver->isRunning(idx)) {
             gst_sample_unref(sample); // Unref vì không xử lý
             return;
         }
@@ -967,8 +965,13 @@ void VideoManager::_initVideoReceiver(VideoReceiver *receiver, QQuickWindow *win
     }
     receiver->setWidget(widget);
     int idx=0;
+    qDebug()<<"video recevier.length:"<<_videoReceivers.length();
     for (int i=0;i<_videoReceivers.length();i++) {
-        if (receiver==_videoReceivers[i]) idx=i;
+        qDebug()<<"name: "<<receiver->name()<<"<"<<_videoReceivers[i]->name();
+        if (receiver->name()==_videoReceivers[i]->name()) {
+            qDebug()<<"Co bat gap: idx="<<i;
+            idx=i;
+        }
     }
 
     void *sink = QGCCorePlugin::instance()->createVideoSink(receiver->widget(), receiver);
@@ -1116,6 +1119,7 @@ void VideoManager::_initVideoReceiver(VideoReceiver *receiver, QQuickWindow *win
         GstSample* sample = static_cast<GstSample*>(gstSamplePtr);
 
         // Kiểm tra AI có đang xử lý không
+        // if (idx==2) qDebug()<<"Co idx =2 ma,"<<aiserver->isProcessing(idx)<<","<<aiserver->isRunning(idx);
         if (aiserver->isProcessing(idx)||!aiserver->isRunning(idx)) {
             gst_sample_unref(sample); // Unref vì không xử lý
             return;
@@ -1240,6 +1244,7 @@ void VideoManager::_reconnectReceiverSignals(VideoReceiver *receiver, int idx)
 
         // Kiểm tra AI có đang xử lý không
         // qDebug()<<"CHeck isprocessing: "<<aiserver->isProcessing(idx)<<",isRunning: "<<aiserver->isRunning(idx)<<",idx="<<idx;
+        // if (idx==2) qDebug()<<"Co idx =2 ma,"<<aiserver->isProcessing(idx)<<","<<aiserver->isRunning(idx);
         if (aiserver->isProcessing(idx) || !aiserver->isRunning(idx)) {
             gst_sample_unref(sample); // Unref vì không xử lý
             return;

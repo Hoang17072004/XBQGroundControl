@@ -19,9 +19,9 @@
 #      - OpenCV_LIBS                     : The list of libraries to link against.
 #      - OpenCV_INCLUDE_DIRS             : The OpenCV include directories.
 #      - OpenCV_COMPUTE_CAPABILITIES     : The version of compute capability
-#      - OpenCV_VERSION                  : The version of this OpenCV build: "4.13.0"
+#      - OpenCV_VERSION                  : The version of this OpenCV build: "4.8.0"
 #      - OpenCV_VERSION_MAJOR            : Major version part of OpenCV_VERSION: "4"
-#      - OpenCV_VERSION_MINOR            : Minor version part of OpenCV_VERSION: "13"
+#      - OpenCV_VERSION_MINOR            : Minor version part of OpenCV_VERSION: "8"
 #      - OpenCV_VERSION_PATCH            : Patch version part of OpenCV_VERSION: "0"
 #      - OpenCV_VERSION_STATUS           : Development status of this build: ""
 #
@@ -137,37 +137,19 @@ elseif(MSVC)
         set(OpenCV_RUNTIME vc14) # selecting previous compatible runtime version
       endif()
     endif()
-  elseif(MSVC_VERSION MATCHES "^19[34][0-9]$")
+  elseif(MSVC_VERSION MATCHES "^193[0-9]$")
     set(OpenCV_RUNTIME vc17)
     check_one_config(has_VS2022)
     if(NOT has_VS2022)
-      set(OpenCV_RUNTIME vc16) # selecting previous compatible runtime version
-      check_one_config(has_VS2019)
-      if(NOT has_VS2019)
-        set(OpenCV_RUNTIME vc15) # selecting previous compatible runtime version
-        check_one_config(has_VS2017)
-        if(NOT has_VS2017)
-          set(OpenCV_RUNTIME vc14) # selecting previous compatible runtime version
-        endif()
-      endif()
-    endif()
-  elseif(MSVC_VERSION MATCHES "^195[0-9]$")
-    set(OpenCV_RUNTIME vc18)
-    check_one_config(has_VS2026)
-    if(NOT has_VS2026)
-      set(OpenCV_RUNTIME vc17) # selecting previous compatible runtime version
-      check_one_config(has_VS2022)
-      if(NOT has_VS2022)
-        set(OpenCV_RUNTIME vc16) # selecting previous compatible runtime version
-        check_one_config(has_VS2019)
-        if(NOT has_VS2019)
-          set(OpenCV_RUNTIME vc15) # selecting previous compatible runtime version
-          check_one_config(has_VS2017)
-          if(NOT has_VS2017)
-             set(OpenCV_RUNTIME vc14) # selecting previous compatible runtime version
-          endif()
-        endif()
-      endif()
+     set(OpenCV_RUNTIME vc16)
+     check_one_config(has_VS2019)
+     if(NOT has_VS2019)
+       set(OpenCV_RUNTIME vc15) # selecting previous compatible runtime version
+       check_one_config(has_VS2017)
+       if(NOT has_VS2017)
+         set(OpenCV_RUNTIME vc14) # selecting previous compatible runtime version
+       endif()
+     endif()
     endif()
   endif()
 elseif(MINGW)

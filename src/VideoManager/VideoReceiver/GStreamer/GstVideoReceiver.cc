@@ -344,11 +344,42 @@ void GstVideoReceiver::startDecoding(void *sink)
     }
 
     GstElement *videoSink = GST_ELEMENT(sink);
-    GstPad *pad = gst_element_get_static_pad(videoSink, "sink");
-    if (!pad) {
-        qCCritical(GstVideoReceiverLog) << "Unable to find sink pad of video sink" << _uri;
+    
+    // Debug: Check if sink is NULL
+    if (!videoSink) {
+        qWarning() << "========== VIDEO SINK IS NULL ==========";
+        qCCritical(GstVideoReceiverLog) << "Video sink is NULL!" << _uri;
         _dispatchSignal([this]() { emit onStartDecodingComplete(STATUS_FAIL); });
         return;
+    }
+    
+    qWarning() << "========== VIDEO SINK ELEMENT:" << GST_ELEMENT_NAME(videoSink) << "TYPE:" << G_OBJECT_TYPE_NAME(videoSink) << "==========";
+    
+    GstPad *pad = gst_element_get_static_pad(videoSink, "sink");
+    if (!pad) {
+        qWarning() << "========== NO SINK PAD FOUND - TRYING OTHER PAD NAMES ==========";
+        // Try alternative pad names
+        pad = gst_element_get_static_pad(videoSink, "video_sink");
+        if (!pad) {
+            // List all pads
+            GstIterator *iter = gst_element_iterate_sink_pads(videoSink);
+            GValue item = G_VALUE_INIT;
+            qWarning() << "========== AVAILABLE SINK PADS: ==========";
+            while (gst_iterator_next(iter, &item) == GST_ITERATOR_OK) {
+                GstPad *p = GST_PAD(g_value_get_object(&item));
+                qWarning() << "  Pad name:" << gst_pad_get_name(p);
+                if (!pad) pad = GST_PAD(gst_object_ref(p)); // Use first pad
+                g_value_reset(&item);
+            }
+            g_value_unset(&item);
+            gst_iterator_free(iter);
+        }
+        
+        if (!pad) {
+            qCCritical(GstVideoReceiverLog) << "Unable to find sink pad of video sink" << _uri;
+            _dispatchSignal([this]() { emit onStartDecodingComplete(STATUS_FAIL); });
+            return;
+        }
     }
 
     _lastVideoFrameTime = 0;

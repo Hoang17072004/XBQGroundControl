@@ -9,12 +9,58 @@
 #include<SettingsManager.h>
 #include<AppSettings.h>
 #include "Fact.h"
+#include "QGCLoggingCategory.h"
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
+QGC_LOGGING_CATEGORY(AIServerLog, "AIServer")
 // Trong AIServer.cpp (để ở đầu file)
 
 
 
 AIServer::AIServer(QObject *parent) : QThread(parent) {
     qDebug()<<"Khoi tao AIServer";
+    
+#ifdef Q_OS_WIN
+    // Check Windows version - YOLO/ONNX Runtime requires Win11
+    bool isWin11 = false;
+    HMODULE hNtdll = GetModuleHandleW(L"ntdll.dll");
+    if (hNtdll) {
+        typedef LONG (WINAPI* RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
+        RtlGetVersionPtr RtlGetVersion = (RtlGetVersionPtr)GetProcAddress(hNtdll, "RtlGetVersion");
+        if (RtlGetVersion) {
+            RTL_OSVERSIONINFOW osvi = {};
+            osvi.dwOSVersionInfoSize = sizeof(osvi);
+            if (RtlGetVersion(&osvi) == 0) {
+                isWin11 = (osvi.dwMajorVersion > 10) || 
+                          (osvi.dwMajorVersion == 10 && osvi.dwBuildNumber >= 22000);
+                qCDebug(AIServerLog) << "Windows version detected: Build" << osvi.dwBuildNumber 
+                                      << (isWin11 ? "(Win11+)" : "(Win10)");
+            }
+        }
+    }
+    
+    if (!isWin11) {
+        qCWarning(AIServerLog) << "========================================";
+        qCWarning(AIServerLog) << "Win10 detected - YOLO/AI features DISABLED";
+        qCWarning(AIServerLog) << "ONNX Runtime 1.17.1 requires Windows 11+";
+        qCWarning(AIServerLog) << "App will run normally but without AI detection";
+        qCWarning(AIServerLog) << "========================================";
+        // Do NOT create YOLODetectors - leave m_yolo empty
+        // App will continue running without AI
+        return;
+    }
+#endif
+    
+    // Initialize 3 YOLODetectors (one per video stream: idx 0, 1, 2)
+    // Use pointers to avoid copying ONNX Runtime sessions
+    qCDebug(AIServerLog) << "Creating 3 YOLO detectors for video streams...";
+    for (int i = 0; i < 3; ++i) {
+        m_yolo.append(new YOLOv9Detector());
+    }
+    
     // udp = new QUdpSocket(this);
     // connect(qApp, &QCoreApplication::aboutToQuit, this, []() {
     //     qDebug() << "QGC about to quit, destroying AI instance...";
@@ -51,15 +97,23 @@ AIServer::AIServer(QObject *parent) : QThread(parent) {
         
         if (modelPath.isEmpty()) {
             qWarning() << "AIServer: Model path is empty, AI detection disabled";
-            turnOffAIAllVideos();
+            // turnOffAIAllVideos();
+            turnOffAIVideo(0);
             return;
         }
         
-        turnOffAIAllVideos();
+        // Check if YOLO is available (Win11 only)
+        if (m_yolo.isEmpty()) {
+            qCWarning(AIServerLog) << "AIServer: YOLO not available (Win10 mode) - ignoring model path change";
+            return;
+        }
+        
+        // turnOffAIAllVideos();
+        turnOffAIVideo(0);
         
         // Wrap DirectML/ONNX init in try-catch
         try {
-            bool success = m_yolo.loadModel(modelPath.toStdString());
+            bool success = m_yolo[0]->loadModel(modelPath.toStdString());
             if (success) {
                 qDebug() << "AIServer: YOLO model loaded successfully";
             } else {
@@ -74,12 +128,13 @@ AIServer::AIServer(QObject *parent) : QThread(parent) {
     
     // Load model on first run if modelPath is already set
     QString initialModelPath = SettingsManager::instance()->appSettings()->modelPath()->rawValue().toString();
-    if (!initialModelPath.isEmpty()) {
+    if (!initialModelPath.isEmpty() && !m_yolo.isEmpty()) {
         qDebug() << "AIServer: Initial model path from settings:" << initialModelPath;
         QMetaObject::invokeMethod(this, [this, initialModelPath]() {
             qDebug() << "AIServer: Loading initial YOLO model...";
+            if (m_yolo.isEmpty()) return;  // Safety check
             try {
-                bool success = m_yolo.loadModel(initialModelPath.toStdString());
+                bool success = m_yolo[0]->loadModel(initialModelPath.toStdString());
                 if (success) {
                     qDebug() << "AIServer: Initial YOLO model loaded successfully";
                 } else {
@@ -95,6 +150,74 @@ AIServer::AIServer(QObject *parent) : QThread(parent) {
     } else {
         qDebug() << "AIServer: No model path set in settings. AI detection will be disabled until model is configured.";
     }
+    connect(SettingsManager::instance()->appSettings()->secondmodelPath(),&Fact::valueChanged,this,[this](QVariant value){
+        QString modelPath = value.toString();
+        qDebug() << "AIServer: Model path changed to:" << modelPath;
+
+        if (modelPath.isEmpty()) {
+            qWarning() << "AIServer: Model path is empty, AI detection disabled";
+            // turnOffAIAllVideos();
+            turnOffAIVideo(2);
+            return;
+        }
+
+        // Check if YOLO is available (Win11 only)
+        if (m_yolo.isEmpty() || m_yolo.size() < 3) {
+            qCWarning(AIServerLog) << "AIServer: YOLO not available (Win10 mode) - ignoring second model path change";
+            return;
+        }
+
+        // turnOffAIAllVideos();
+        turnOffAIVideo(2);
+
+        // Wrap DirectML/ONNX init in try-catch
+        try {
+            bool success = m_yolo[2]->loadModel(modelPath.toStdString());
+            if (success) {
+                qDebug() << "AIServer: YOLO model loaded successfully";
+            } else {
+                qCritical() << "AIServer: Failed to load YOLO model (check path and file)";
+            }
+        } catch (const std::exception& e) {
+            qCritical() << "AIServer: Exception loading YOLO model:" << e.what();
+        } catch (...) {
+            qCritical() << "AIServer: Unknown exception loading YOLO model";
+        }
+    });
+
+    // Load model on first run if modelPath is already set
+     initialModelPath = SettingsManager::instance()->appSettings()->secondmodelPath()->rawValue().toString();
+    if (!initialModelPath.isEmpty() && m_yolo.size() >= 3) {
+        qDebug() << "AIServer: Initial model path from settings:" << initialModelPath;
+        QMetaObject::invokeMethod(this, [this, initialModelPath]() {
+            qDebug() << "AIServer: Loading initial YOLO model...";
+            if (m_yolo.size() < 3) return;  // Safety check
+            try {
+                bool success = m_yolo[2]->loadModel(initialModelPath.toStdString());
+                if (success) {
+                    qDebug() << "AIServer: Initial YOLO model loaded successfully";
+                } else {
+                    qCritical() << "AIServer: Failed to load initial YOLO model";
+                    qCritical() << "AIServer: Check if model file exists at:" << initialModelPath;
+                }
+            } catch (const std::exception& e) {
+                qCritical() << "AIServer: Exception during initial model load:" << e.what();
+            } catch (...) {
+                qCritical() << "AIServer: Unknown exception during initial model load";
+            }
+        }, Qt::QueuedConnection);  // Delay until event loop starts
+    } else {
+        qDebug() << "AIServer: No model path set in settings. AI detection will be disabled until model is configured.";
+    }
+}
+
+AIServer::~AIServer() {
+    qDebug() << "AIServer: Destructor - cleaning up YOLO detectors";
+    // Delete all YOLODetector pointers
+    for (YOLOv9Detector* detector : m_yolo) {
+        delete detector;
+    }
+    m_yolo.clear();
 }
 
 void AIServer::toggleDetect(const QString &url)
@@ -146,7 +269,13 @@ void AIServer::pushFrame(const QImage &inputImage,int idx)
             qDebug() <<"Bat dau ne";
             // YOLOv9Detector& detector = YOLOv9Detector::instance();
             qint64 begin = QDateTime::currentMSecsSinceEpoch();
-            auto results = m_yolo.inference(inputImage);
+            // Check if YOLO is available (Win11 only)
+            if (m_yolo.isEmpty() || idx >= m_yolo.size() || !m_yolo[idx]) {
+                // Win10 mode or invalid index - skip AI inference
+                return;
+            }
+            
+            auto results = m_yolo[idx]->inference(inputImage);
             // QList<Detection*> detections;
             QVariantList detections; // Dùng danh sách kiểu Variant của Qt
             if (results.has_value()) {
@@ -248,7 +377,7 @@ Detection::Detection(const BoundingBox &box, QObject *parent)
     qDebug()<<"Contructor rect: "<<box.rect.width()<<","<<box.rect.height();
     this->m_rect=new Rect(box.rect.x(),box.rect.y(),box.rect.width(),box.rect.height(),this);
     this->m_confidence=box.score;
-    this->m_label= QString::number(box.index);
+    this->m_label = box.label;  // Use class name from BoundingBox
 }
 
 QString Detection::label() const
@@ -540,4 +669,9 @@ void AIServer::processSample(GstSample* sample,int idx) {
     } else {
         qWarning() << "FAILED to map video frame!";
     }
+}
+
+void AIServer::turnOffAIVideo(int idx)
+{
+    m_isProcessing[idx]=m_isRunning[idx]=0;
 }

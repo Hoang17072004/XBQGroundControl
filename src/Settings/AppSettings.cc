@@ -130,6 +130,7 @@ DECLARE_SETTINGSFACT(AppSettings, mapboxToken)
 DECLARE_SETTINGSFACT(AppSettings, loginUrl)
 DECLARE_SETTINGSFACT(AppSettings, authenticateUrl)
 DECLARE_SETTINGSFACT(AppSettings, modelPath)
+DECLARE_SETTINGSFACT(AppSettings, secondmodelPath)
 //endmyown
 DECLARE_SETTINGSFACT(AppSettings, mapboxAccount)
 DECLARE_SETTINGSFACT(AppSettings, mapboxStyle)

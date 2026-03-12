@@ -44,6 +44,12 @@ static void registerMetatypes()
     qmlRegisterType<Qt6GLVideoItem> ("org.freedesktop.gstreamer.Qt6GLVideoItem", 1, 0, "GstGLQt6VideoItem");
 }
 
+// Export for explicit registration from GStreamer.cc
+extern "C" void qt_registerQt6GLVideoItemQmlTypes()
+{
+    registerMetatypes();
+}
+
 Q_CONSTRUCTOR_FUNCTION(registerMetatypes)
 
 #ifndef GST_PACKAGE_NAME

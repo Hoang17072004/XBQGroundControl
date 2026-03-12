@@ -11,6 +11,7 @@ struct BoundingBox {
     QRectF rect;
     int index;
     float score;
+    QString label;  // Class name (e.g. "person", "car")
 };
 
 class YOLOv9Detector {

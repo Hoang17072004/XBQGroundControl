@@ -53,6 +53,7 @@ public:
     DEFINE_SETTINGFACT(loginUrl)
     DEFINE_SETTINGFACT(authenticateUrl)
     DEFINE_SETTINGFACT(modelPath)
+    DEFINE_SETTINGFACT(secondmodelPath)
     //endmyown
 
     Q_PROPERTY(QString missionSavePath          READ missionSavePath            NOTIFY savePathsChanged)

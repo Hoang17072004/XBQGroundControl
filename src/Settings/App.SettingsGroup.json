@@ -288,6 +288,12 @@
     "shortDesc": "Model Path on local system",
     "type": "string",
     "default": ""
+},
+{
+    "name": "secondmodelPath",
+    "shortDesc": "Model Path on local system",
+    "type": "string",
+    "default": ""
 }
 ]
 }

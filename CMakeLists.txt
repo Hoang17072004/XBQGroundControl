@@ -389,38 +389,46 @@ endif()
 # Tự động copy DLL từ thư mục bin vào thư mục chạy của QGC
 # ================= COPY DLL =================
 
+# OpenCV DLL (always required)
 add_custom_command(TARGET QGroundControl POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
     "${OPENCV_BASE_DIR}/x64/vc16/bin/${OPENCV_DLL_NAME}"
     $<TARGET_FILE_DIR:QGroundControl>
 )
 
-add_custom_command(TARGET QGroundControl POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${ORT_BASE_DIR}/lib/DirectML.dll"
-    $<TARGET_FILE_DIR:QGroundControl>
-)
-
-add_custom_command(TARGET QGroundControl POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${ORT_BASE_DIR}/lib/onnxruntime.dll"
-    $<TARGET_FILE_DIR:QGroundControl>
-)
-add_custom_command(TARGET QGroundControl POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${ORT_BASE_DIR}/lib/onnxruntime_providers_cuda.dll"
-    $<TARGET_FILE_DIR:QGroundControl>
-)
-add_custom_command(TARGET QGroundControl POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${ORT_BASE_DIR}/lib/onnxruntime_providers_shared.dll"
-    $<TARGET_FILE_DIR:QGroundControl>
-)
-add_custom_command(TARGET QGroundControl POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${ORT_BASE_DIR}/lib/onnxruntime_providers_tensorrt.dll"
-    $<TARGET_FILE_DIR:QGroundControl>
-)
+# ONNX Runtime DLLs (only for Win11 build)
+if(BUILD_WITH_ONNXRUNTIME)
+    add_custom_command(TARGET QGroundControl POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ORT_BASE_DIR}/lib/DirectML.dll"
+        $<TARGET_FILE_DIR:QGroundControl>
+    )
+    
+    add_custom_command(TARGET QGroundControl POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ORT_BASE_DIR}/lib/onnxruntime.dll"
+        $<TARGET_FILE_DIR:QGroundControl>
+    )
+    add_custom_command(TARGET QGroundControl POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ORT_BASE_DIR}/lib/onnxruntime_providers_cuda.dll"
+        $<TARGET_FILE_DIR:QGroundControl>
+    )
+    add_custom_command(TARGET QGroundControl POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ORT_BASE_DIR}/lib/onnxruntime_providers_shared.dll"
+        $<TARGET_FILE_DIR:QGroundControl>
+    )
+    add_custom_command(TARGET QGroundControl POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ORT_BASE_DIR}/lib/onnxruntime_providers_tensorrt.dll"
+        $<TARGET_FILE_DIR:QGroundControl>
+    )
+    
+    message(STATUS \"ONNX Runtime DLLs will be copied to output directory\")
+else()
+    message(STATUS \"ONNX Runtime disabled - Win10 mode (OpenCV DNN only)\")
+endif()
 
 #endsecond myown
 include(PrintSummary)

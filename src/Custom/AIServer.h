@@ -113,6 +113,7 @@ class AIServer : public QThread {
     // QML_SINGLETON
    public:
     explicit AIServer(QObject *parent = nullptr);
+    ~AIServer();  // Cleanup YOLO detectors
     Q_INVOKABLE void toggleDetect(const QString &url);
     Q_INVOKABLE void startServer(int port);
     Q_INVOKABLE void pushFrame(const QImage &image,int idx=0);
@@ -132,6 +133,7 @@ class AIServer : public QThread {
     Q_INVOKABLE void turnOffAIAllVideos();
     Q_INVOKABLE bool isProcessing(int idx);
 
+
     QString aiUrl() const;
     void setAiUrl(const QString &newAiUrl);
 
@@ -149,6 +151,7 @@ class AIServer : public QThread {
     AIServer(const AIServer&)=delete;
     void operator=(const AIServer&)=delete;
     void processSample(GstSample* sample,int idx=0);
+    void turnOffAIVideo(int idx);
 
    signals:
     void detectionReady(QVariantList detections,int idx=0);
@@ -171,7 +174,7 @@ class AIServer : public QThread {
             // bool m_isRunning=false;
     QString m_aiUrl;
     int m_aiPort;
-    YOLOv9Detector m_yolo;
+    QList<YOLOv9Detector*> m_yolo;  // One YOLODetector pointer per stream (avoids copying ONNX resources)
 
     QVideoSink *m_videoSink = nullptr;
     // int m_isProcessing=false;

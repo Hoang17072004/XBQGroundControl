@@ -22,6 +22,7 @@ if(QGC_ENABLE_GST_VIDEOSTREAMING)
     endif()
 
     # Build GStreamer Qt6 QML GL plugin
+    # Always build for proper GStreamer linking, but runtime will skip qml6 on Win10
     add_subdirectory(gstqml6gl)
 
     # TODO: Add Qt6 Direct3D11 plugin support
