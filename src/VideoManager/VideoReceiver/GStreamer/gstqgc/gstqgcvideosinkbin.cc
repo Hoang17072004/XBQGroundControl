@@ -3,49 +3,8 @@
 
 #include <gst/gl/gl.h>
 
-#ifdef G_OS_WIN32
-#include <windows.h>
-#endif
-
 #define GST_CAT_DEFAULT gst_qgc_video_sink_bin_debug
 GST_DEBUG_CATEGORY_STATIC(GST_CAT_DEFAULT);
-
-#ifdef G_OS_WIN32
-// Helper function to detect Win10 vs Win11
-static gboolean
-is_windows_11_or_newer()
-{
-    typedef LONG (WINAPI* RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
-    
-    HMODULE hNtdll = GetModuleHandleW(L"ntdll.dll");
-    if (!hNtdll) {
-        GST_WARNING("Failed to load ntdll.dll - assuming Win10");
-        return FALSE;
-    }
-    
-    RtlGetVersionPtr RtlGetVersion = (RtlGetVersionPtr)GetProcAddress(hNtdll, "RtlGetVersion");
-    if (!RtlGetVersion) {
-        GST_WARNING("Failed to get RtlGetVersion - assuming Win10");
-        return FALSE;
-    }
-    
-    RTL_OSVERSIONINFOW osvi = {};
-    osvi.dwOSVersionInfoSize = sizeof(osvi);
-    
-    if (RtlGetVersion(&osvi) == 0) {
-        // Win11 = build 22000+
-        gboolean isWin11 = (osvi.dwMajorVersion > 10) || 
-                           (osvi.dwMajorVersion == 10 && osvi.dwBuildNumber >= 22000);
-        GST_INFO("Windows version: %lu.%lu (build %lu) - %s", 
-                 osvi.dwMajorVersion, osvi.dwMinorVersion, osvi.dwBuildNumber,
-                 isWin11 ? "Win11+" : "Win10");
-        return isWin11;
-    }
-    
-    GST_WARNING("RtlGetVersion failed - assuming Win10");
-    return FALSE;
-}
-#endif
 
 #define DEFAULT_ENABLE_LAST_SAMPLE FALSE
 #define DEFAULT_FORCE_ASPECT_RATIO TRUE
@@ -188,31 +147,12 @@ gst_qgc_video_sink_bin_init(GstQgcVideoSinkBin *self)
         return;
     }
 
-#ifdef G_OS_WIN32
-    // Use qml6glsink on Win11+, glimagesink on Win10 (qml6 uses Win11-only Qt6 RHI APIs)
-    if (is_windows_11_or_newer()) {
-        self->qmlglsink = gst_element_factory_make("qml6glsink", NULL);
-        if (!self->qmlglsink) {
-            GST_ERROR_OBJECT(self, "gst_element_factory_make('qml6glsink') failed");
-            return;
-        }
-        GST_INFO_OBJECT(self, "Using qml6glsink (Win11+)");
-    } else {
-        self->qmlglsink = gst_element_factory_make("glimagesink", NULL);
-        if (!self->qmlglsink) {
-            GST_ERROR_OBJECT(self, "gst_element_factory_make('glimagesink') failed");
-            return;
-        }
-        GST_INFO_OBJECT(self, "Using glimagesink fallback (Win10)");
-    }
-#else
-    // Non-Windows platforms always use qml6glsink
+    // Always try qml6glsink first (like before)
     self->qmlglsink = gst_element_factory_make("qml6glsink", NULL);
     if (!self->qmlglsink) {
         GST_ERROR_OBJECT(self, "gst_element_factory_make('qml6glsink') failed");
         return;
     }
-#endif
 
     g_object_set(self->glsinkbin,
                  "sink", self->qmlglsink,
@@ -370,34 +310,11 @@ gst_qgc_video_sink_bin_on_glsinkbin_create_element(GstElement *object, gpointer 
     GstQgcVideoSinkBin *qgcVideoSinkBin = GST_QGC_VIDEO_SINK_BIN(udata);
 
     qgcVideoSinkBin->glsinkbin = GST_ELEMENT(glsinkbin);
-    
-#ifdef G_OS_WIN32
-    // Use qml6glsink on Win11+, glimagesink on Win10
-    if (is_windows_11_or_newer()) {
-        qgcVideoSinkBin->qmlglsink = gst_element_factory_make("qml6glsink", NULL);
-        if (!qgcVideoSinkBin->qmlglsink) {
-            GST_ERROR_OBJECT(qgcVideoSinkBin, "gst_element_factory_make('qml6glsink') failed");
-            g_signal_emit(GST_ELEMENT(qgcVideoSinkBin), gst_qgc_video_sink_bin_signals[SIGNAL_CREATE_ELEMENT], 0, &qgcVideoSinkBin->qmlglsink);
-        } else {
-            GST_INFO_OBJECT(qgcVideoSinkBin, "Using qml6glsink (Win11+)");
-        }
-    } else {
-        qgcVideoSinkBin->qmlglsink = gst_element_factory_make("glimagesink", NULL);
-        if (!qgcVideoSinkBin->qmlglsink) {
-            GST_ERROR_OBJECT(qgcVideoSinkBin, "gst_element_factory_make('glimagesink') failed");
-            g_signal_emit(GST_ELEMENT(qgcVideoSinkBin), gst_qgc_video_sink_bin_signals[SIGNAL_CREATE_ELEMENT], 0, &qgcVideoSinkBin->qmlglsink);
-        } else {
-            GST_INFO_OBJECT(qgcVideoSinkBin, "Using glimagesink fallback (Win10)");
-        }
-    }
-#else
-    // Non-Windows platforms always use qml6glsink
     qgcVideoSinkBin->qmlglsink = gst_element_factory_make("qml6glsink", NULL);
     if (!qgcVideoSinkBin->qmlglsink) {
         GST_ERROR_OBJECT(qgcVideoSinkBin, "gst_element_factory_make('qml6glsink') failed");
         g_signal_emit(GST_ELEMENT(qgcVideoSinkBin), gst_qgc_video_sink_bin_signals[SIGNAL_CREATE_ELEMENT], 0, &qgcVideoSinkBin->qmlglsink);
     }
-#endif
 
     return qgcVideoSinkBin->qmlglsink;
 }

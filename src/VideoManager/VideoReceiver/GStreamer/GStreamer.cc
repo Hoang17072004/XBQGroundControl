@@ -216,7 +216,11 @@ void _qtGstLog(GstDebugCategory *category,
             qputenv("GST_PLUGIN_PATH_1_0", pluginDir.toUtf8().constData());
             qputenv("GST_PLUGIN_PATH", pluginDir.toUtf8().constData());
         } else if (QDir(pluginPath).exists()) {
-            //myown
+            //myown - set ALL required environment variables
+            qputenv("GST_REGISTRY_REUSE_PLUGIN_SCANNER", "no");
+            qputenv("GST_PLUGIN_SYSTEM_PATH_1_0", pluginPath.toLocal8Bit());
+            qputenv("GST_PLUGIN_SYSTEM_PATH", pluginPath.toLocal8Bit());
+            qputenv("GST_PLUGIN_PATH_1_0", pluginPath.toLocal8Bit());
             qputenv("GST_PLUGIN_PATH", pluginPath.toLocal8Bit());
             qDebug() << "Using bundled GStreamer plugins at:" << pluginPath;
         } else {
@@ -553,11 +557,12 @@ void _qtGstLog(GstDebugCategory *category,
 
         GstElement *sink = gst_element_factory_make("qml6glsink", nullptr);
         if (!sink) {
-            qCCritical(GStreamerLog) << "failed to init qml6glsink";
-            return false;
+            qCWarning(GStreamerLog) << "qml6glsink not available - video will use fallback sink (glimagesink in separate window)";
+            // Don't fail initialization - let GStreamer use fallback sink
+        } else {
+            qCDebug(GStreamerLog) << "qml6glsink available - video will be embedded in QML";
+            gst_clear_object(&sink);
         }
-
-        gst_clear_object(&sink);
         return true;
     }
 

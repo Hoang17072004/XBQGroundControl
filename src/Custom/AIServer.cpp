@@ -50,7 +50,7 @@ AIServer::AIServer(QObject *parent) : QThread(parent) {
         qCWarning(AIServerLog) << "========================================";
         // Do NOT create YOLODetectors - leave m_yolo empty
         // App will continue running without AI
-        return;
+        // return;// ← CHỈ CẦN COMMENT DÒNG NÀY!
     }
 #endif
     
@@ -647,6 +647,43 @@ void AIServer::processSample(GstSample* sample,int idx) {
             int stride = GST_VIDEO_FRAME_PLANE_STRIDE(&frame, 0);
             cv::Mat bgrMat(height, width, CV_8UC3, data, stride);
             cv::cvtColor(bgrMat, rgbMat, cv::COLOR_BGR2RGB);
+            
+        } else if (gst_format == GST_VIDEO_FORMAT_I420) {
+            // I420: Y plane (plane 0) + U plane (plane 1) + V plane (plane 2)
+            // Format phổ biến trên Win10 với glimagesink
+            
+            uchar* yPlane = (uchar*)GST_VIDEO_FRAME_PLANE_DATA(&frame, 0);
+            uchar* uPlane = (uchar*)GST_VIDEO_FRAME_PLANE_DATA(&frame, 1);
+            uchar* vPlane = (uchar*)GST_VIDEO_FRAME_PLANE_DATA(&frame, 2);
+            
+            int yStride = GST_VIDEO_FRAME_PLANE_STRIDE(&frame, 0);
+            int uStride = GST_VIDEO_FRAME_PLANE_STRIDE(&frame, 1);
+            int vStride = GST_VIDEO_FRAME_PLANE_STRIDE(&frame, 2);
+            
+            // Tạo cv::Mat cho I420 (height + height/2 để chứa Y + U + V)
+            cv::Mat yuvMat(height + height / 2, width, CV_8UC1);
+            
+            // Copy Y plane (full resolution)
+            for (int i = 0; i < height; i++) {
+                memcpy(yuvMat.data + i * width, yPlane + i * yStride, width);
+            }
+            
+            // Copy U plane (1/4 resolution, subsampled)
+            for (int i = 0; i < height / 2; i++) {
+                memcpy(yuvMat.data + (height + i) * width, 
+                       uPlane + i * uStride, 
+                       width / 2);
+            }
+            
+            // Copy V plane (1/4 resolution, subsampled)
+            for (int i = 0; i < height / 2; i++) {
+                memcpy(yuvMat.data + (height + i) * width + width / 2, 
+                       vPlane + i * vStride, 
+                       width / 2);
+            }
+            
+            // Convert I420 to RGB
+            cv::cvtColor(yuvMat, rgbMat, cv::COLOR_YUV2RGB_I420);
             
         } else {
             qWarning() << "Unsupported video format:" << GST_VIDEO_FORMAT_INFO_NAME(info.finfo);
