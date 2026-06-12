@@ -400,7 +400,7 @@ add_custom_command(TARGET QGroundControl POST_BUILD
 if(BUILD_WITH_ONNXRUNTIME)
     add_custom_command(TARGET QGroundControl POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${ORT_BASE_DIR}/lib/DirectML.dll"
+        "${DML_BASE_DIR}/lib/DirectML.dll"
         $<TARGET_FILE_DIR:QGroundControl>
     )
     
@@ -409,21 +409,21 @@ if(BUILD_WITH_ONNXRUNTIME)
         "${ORT_BASE_DIR}/lib/onnxruntime.dll"
         $<TARGET_FILE_DIR:QGroundControl>
     )
-    add_custom_command(TARGET QGroundControl POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${ORT_BASE_DIR}/lib/onnxruntime_providers_cuda.dll"
-        $<TARGET_FILE_DIR:QGroundControl>
-    )
-    add_custom_command(TARGET QGroundControl POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${ORT_BASE_DIR}/lib/onnxruntime_providers_shared.dll"
-        $<TARGET_FILE_DIR:QGroundControl>
-    )
-    add_custom_command(TARGET QGroundControl POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${ORT_BASE_DIR}/lib/onnxruntime_providers_tensorrt.dll"
-        $<TARGET_FILE_DIR:QGroundControl>
-    )
+    # add_custom_command(TARGET QGroundControl POST_BUILD
+    #     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    #     "${ORT_BASE_DIR}/lib/onnxruntime_providers_cuda.dll"
+    #     $<TARGET_FILE_DIR:QGroundControl>
+    # )
+    # add_custom_command(TARGET QGroundControl POST_BUILD
+    #     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    #     "${ORT_BASE_DIR}/lib/onnxruntime_providers_shared.dll"
+    #     $<TARGET_FILE_DIR:QGroundControl>
+    # )
+    # add_custom_command(TARGET QGroundControl POST_BUILD
+    #     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    #     "${ORT_BASE_DIR}/lib/onnxruntime_providers_tensorrt.dll"
+    #     $<TARGET_FILE_DIR:QGroundControl>
+    # )
     
     message(STATUS \"ONNX Runtime DLLs will be copied to output directory\")
 else()

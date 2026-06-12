@@ -163,5 +163,6 @@
         <file>res/icons/led.png</file>
         <file>res/icons/mycompany.jpg</file>
         <file>res/icons/creative.png</file>
+        <file>res/icons/output.png</file>
     </qresource>
 </RCC>

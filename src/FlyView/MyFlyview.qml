@@ -90,6 +90,13 @@ Item {
             enabled:                !viewer3DWindow.isOpen
             pipState.state: pipState.fullState
             mainwindow: fullHolder
+            MyCustomAltitudeWidget{
+                size: Math.min(140,parent.height*0.3)
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.leftMargin: 60
+                anchors.topMargin: 76
+            }
 
 
         }

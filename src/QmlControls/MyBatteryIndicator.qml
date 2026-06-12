@@ -168,6 +168,9 @@ Item {
         target: _activeVehicle ? _activeVehicle.batteries : null
         function onCountChanged() {_recalcLowestBatteryId() }
     }
+    on_ActiveVehicleChanged: {
+        _recalcLowestBatteryId();
+    }
 
     QGCPalette { id: qgcPal }
 

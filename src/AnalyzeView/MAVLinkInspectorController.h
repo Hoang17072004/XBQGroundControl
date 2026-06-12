@@ -32,6 +32,8 @@ class MAVLinkInspectorController : public QObject
     Q_PROPERTY(QStringList          rangeList       READ rangeList      NOTIFY rangeListChanged)
     Q_PROPERTY(QStringList          systemNames     READ systemNames    NOTIFY systemsChanged)
 
+
+
     struct TimeScale_st
     {
         TimeScale_st(const QString &label_, uint32_t timeScale_);

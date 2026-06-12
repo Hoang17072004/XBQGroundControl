@@ -246,10 +246,7 @@ Item {
     //     fillMode: Image.PreserveAspectFit
     //     // rotation: 180
     // }
-    MyCustomAltitudeWidget{
-        size: Math.min(140,parent.height*0.3)
-        anchors.centerIn: parent
-    }
+
     ArrowMapFlyview{
         id: rightarrow
         anchors.right: parent.right

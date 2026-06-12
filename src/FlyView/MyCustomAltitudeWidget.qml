@@ -48,6 +48,16 @@ Item {
             groundColor2:       "transparent"//"#4b3820"
             anchors.fill:       parent
         }
+        Image{
+            width: parent.width*2+50
+            height: parent.height*2+50
+            fillMode: Image.PreserveAspectFit
+            rotation: -45
+            anchors.centerIn: parent
+            source: "/res/icons/output.png"
+            anchors.horizontalCenterOffset: 10
+        }
+
         //----------------------------------------------------
         //-- Instrument Dial
         // Image {
@@ -128,35 +138,35 @@ Item {
         source:         instrument
         maskSource:     mask
     }
-    Item{
-        anchors.fill: parent
-        Image{
-            anchors.verticalCenter: parent.verticalCenter
-            source: "/res/icons/angle1.png"
-            height: parent.height
-            width: height
-            fillMode: Image.PreserveAspectFit
-            anchors.right: parent.left
-            // rotation: 180
-        }
+    // Item{
+    //     anchors.fill: parent
+    //     Image{
+    //         anchors.verticalCenter: parent.verticalCenter
+    //         source: "/res/icons/angle1.png"
+    //         height: parent.height
+    //         width: height
+    //         fillMode: Image.PreserveAspectFit
+    //         anchors.right: parent.left
+    //         // rotation: 180
+    //     }
 
-        Image{
-            anchors.verticalCenter: parent.verticalCenter
-            source: "/res/icons/angle2.png"
-            // rotation: 0
-            height: parent.height
-            width: height
-            fillMode: Image.PreserveAspectFit
-            anchors.left: parent.right
-        }
-        // transform: [
-        //         Rotation {
-        //             origin.x: width  / 2
-        //             origin.y: height / 2
-        //             angle:    -_rollAngle
-        //             }
-        //     ]
-    }
+    //     Image{
+    //         anchors.verticalCenter: parent.verticalCenter
+    //         source: "/res/icons/angle2.png"
+    //         // rotation: 0
+    //         height: parent.height
+    //         width: height
+    //         fillMode: Image.PreserveAspectFit
+    //         anchors.left: parent.right
+    //     }
+    //     // transform: [
+    //     //         Rotation {
+    //     //             origin.x: width  / 2
+    //     //             origin.y: height / 2
+    //     //             angle:    -_rollAngle
+    //     //             }
+    //     //     ]
+    // }
 
 
 

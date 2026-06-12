@@ -31,7 +31,7 @@ public:
     int selected() const { return _selected; }
 
     void setSelected(int sel);
-    QGCMAVLinkMessage *findMessage(uint32_t id, uint8_t compId);
+    Q_INVOKABLE QGCMAVLinkMessage *findMessage(uint32_t id, uint8_t compId);
     int findMessage(const QGCMAVLinkMessage *message);
     void append(QGCMAVLinkMessage *message);
     QGCMAVLinkMessage *selectedMsg();

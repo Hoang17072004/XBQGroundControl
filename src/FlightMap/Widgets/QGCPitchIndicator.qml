@@ -68,7 +68,8 @@ Rectangle {
         Rotation {
             origin.x: width  / 2
             origin.y: height / 2
-            angle:    -rollAngle
+            angle:    rollAngle
             }
     ]
+
 }

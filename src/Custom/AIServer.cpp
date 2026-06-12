@@ -10,6 +10,7 @@
 #include<AppSettings.h>
 #include "Fact.h"
 #include "QGCLoggingCategory.h"
+#include <excpt.h>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -59,6 +60,7 @@ AIServer::AIServer(QObject *parent) : QThread(parent) {
     qCDebug(AIServerLog) << "Creating 3 YOLO detectors for video streams...";
     for (int i = 0; i < 3; ++i) {
         m_yolo.append(new YOLOv9Detector());
+        qDebug()<<"Khoi tao xong thu";
     }
     
     // udp = new QUdpSocket(this);

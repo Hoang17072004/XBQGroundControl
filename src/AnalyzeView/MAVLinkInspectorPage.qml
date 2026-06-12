@@ -58,6 +58,7 @@ AnalyzePage {
             id:                 header
             anchors.left:       parent.left
             anchors.right:      parent.right
+            // visible: false
             QGCLabel {
                 text:           qsTr("Inspect real time MAVLink messages.")
             }
@@ -111,6 +112,7 @@ AnalyzePage {
             spacing:                ScreenTools.defaultFontPixelWidth
             //-- Messages (Buttons)
             QGCFlickable {
+                // visible: false
                 id:                 buttonGrid
                 flickableDirection: Flickable.VerticalFlick
                 width:              maxButtonWidth

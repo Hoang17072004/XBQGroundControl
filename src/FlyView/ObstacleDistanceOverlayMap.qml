@@ -7,6 +7,12 @@ Item {
     anchors.fill: parent
     property var showText: obstacleDistance._showText
 
+
+
+
+
+
+
     function paintObstacleOverlay(ctx) {
         const vehiclePoint = _root.fromCoordinate(_activeVehicleCoordinate, false)
         const centerX = vehiclePoint.x

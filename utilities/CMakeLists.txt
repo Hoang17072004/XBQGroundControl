@@ -3,7 +3,7 @@
 # ================= BUILD OPTIONS =================
 # Set to OFF for Win10 build (OpenCV DNN only)
 # Set to ON for Win11 build (ONNX Runtime + DirectML)
-option(BUILD_WITH_ONNXRUNTIME "Enable ONNX Runtime (requires Win11)" OFF)
+option(BUILD_WITH_ONNXRUNTIME "Enable ONNX Runtime (requires Win11)" ON)
 
 if(BUILD_WITH_ONNXRUNTIME)
     message(STATUS "Build mode: Win11 with ONNX Runtime + DirectML")
@@ -24,7 +24,7 @@ set(ORT_BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/onnxruntime" CACHE INTERNAL "")
 
 target_include_directories(QGroundControl PRIVATE
     "${OPENCV_BASE_DIR}/include"
-    "${CUDA_PATH}/include"
+    # "${CUDA_PATH}/include"
 )
 
 if(BUILD_WITH_ONNXRUNTIME)
@@ -59,12 +59,12 @@ if(BUILD_WITH_ONNXRUNTIME)
     target_link_libraries(QGroundControl PRIVATE
         # ONNX Runtime (DirectML bundled inside) - Win11 only
         "${ORT_BASE_DIR}/lib/onnxruntime.lib"
-        "${ORT_BASE_DIR}/lib/onnxruntime_providers_tensorrt.lib"
-        "${ORT_BASE_DIR}/lib/onnxruntime_providers_shared.lib"
-        "${ORT_BASE_DIR}/lib/onnxruntime_providers_cuda.lib"
+        # "${ORT_BASE_DIR}/lib/onnxruntime_providers_tensorrt.lib"
+        # "${ORT_BASE_DIR}/lib/onnxruntime_providers_shared.lib"
+        # "${ORT_BASE_DIR}/lib/onnxruntime_providers_cuda.lib"
 
         # DirectML.lib is no longer needed - bundled with ONNX Runtime DirectML
-        # "${DML_BASE_DIR}/lib/DirectML.lib"
+        "${DML_BASE_DIR}/lib/DirectML.lib"
     )
 endif()
 

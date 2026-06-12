@@ -144,6 +144,7 @@ Item {
             anchors.topMargin: 60
             anchors.right: parent.right
             anchors.rightMargin: 4
+            z:3
             MouseArea{
                 anchors.fill: parent
                 onClicked: {
@@ -225,7 +226,7 @@ Item {
             width: getWidth()
             height: getHeight()
             anchors.centerIn: parent
-            z:1000
+            z:3
 
             function createBox(box) {
                 var comp = Qt.createComponent("BoxItem.qml")

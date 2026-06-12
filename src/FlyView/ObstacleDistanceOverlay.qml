@@ -5,7 +5,45 @@ import QGroundControl
 Canvas {
     id: canvas
     anchors.fill: parent
-    visible: QGroundControl.settingsManager.flyViewSettings.showObstacleDistanceOverlay.value > 0 && _activeVehicle && _activeVehicle.objectAvoidance.available
+    visible: true//QGroundControl.settingsManager.flyViewSettings.showObstacleDistanceOverlay.value > 0 && _activeVehicle && _activeVehicle.objectAvoidance.available
+
+    // property var    curSystem:          controller ? controller.activeSystem : null
+    // property var    curMessage:         curSystem && curSystem.messages.count ? curSystem.messages.get(curSystem.selected) : null
+    // property int    curCompID:          0
+    // property real   maxButtonWidth:     0
+    // property var obstacleDistanceMessage: curSystem&&curSystem.messages.count?curSystem.findMessage(330,1):null
+
+    // onObstacleDistanceMessageChanged: {
+    //     if (!obstacleDistanceMessage) return;
+    //     for (let i=0;i<obstacleDistanceMessage.count;i++) {
+    //         console.log("hello anh em: ",obstacleDistanceMessage.fields[i].name,",co day nghe: ",obstacleDistanceMessage.fields[i].value)
+    //     }
+    // }
+    // onCurSystemChanged: {
+    //     if (curSystem) console.log("Change cur system"); else console.log("Not changed");
+    // }
+
+
+    // MAVLinkInspectorController {
+    //     id: controller
+    // }
+    // RowLayout{
+    //     anchors.centerIn: parent
+    //     Repeater{
+    //         model:obstacleDistanceMessage? obstacleDistanceMessage.fields:[]
+    //         delegate: ColumnLayout{
+    //             Text{
+    //                 text:modelData.value
+    //             }
+    //             Text{
+    //                 text:modelData.name
+    //             }
+    //         }
+
+    //     }
+    // }
+
+
 
     property var showText: true
     property var interval: 200
@@ -23,6 +61,15 @@ Canvas {
         range = feets ? range * 3.2808399 : range
         return range.toFixed(2)
     }
+    // Text {
+    //     text:
+    // }
+    // Rectangle{
+    //     color: "red"
+    //     width: 200
+    //     height: 200
+    //     anchors.centerIn: parent
+    // }
 
     // Converts degrees to index from ranges
     function rangeIdx(deg, increment, offset, len, heading) {
@@ -41,6 +88,13 @@ Canvas {
     }
 
     onPaint: {
+        //test
+        // obstacleDistanceMessage= curSystem&&curSystem.messages.count?curSystem.findMessage(330,1):null
+        // print("Len: ",obstacleDistanceMessage.count)
+        // for (let i=0;i<obstacleDistanceMessage.fields.length;i++) {
+        //     console.log("hello anh em: ",obstacleDistanceMessage.fields[i].name,",co day nghe: ",obstacleDistanceMessage.fields[i].value)
+        // }
+        //endtest
         if (!_activeVehicle)
             return
 
@@ -48,6 +102,10 @@ Canvas {
         ctx.reset()
 
         _ranges = _activeVehicle.objectAvoidance.distances
+        // for (let i=0;i<_ranges.length;i++) {
+        //     console.log("Range I: ",i,",vlaue=",_ranges[i])
+        // }
+
         _incrementDeg = _activeVehicle.objectAvoidance.increment
         if (_ranges.length == 0 || _incrementDeg == 0)
             return

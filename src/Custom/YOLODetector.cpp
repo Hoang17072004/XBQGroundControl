@@ -79,7 +79,7 @@ static std::vector<int> EnumerateGPUs()
                      << "- VRAM:" << vramMB << "MB"
                      << "(bytes:" << desc.DedicatedVideoMemory << ")";
 
-            // Only add GPUs with >= 1GB VRAM (skip weak integrated GPUs)
+                    // Only add GPUs with >= 1GB VRAM (skip weak integrated GPUs)
             if (vramMB >= MIN_VRAM_MB) {
                 gpuIds.push_back(i);
                 qDebug() << "  -> GPU" << i << "qualified for inference";
@@ -204,17 +204,17 @@ struct YOLOv9Detector::Private {
     std::vector<std::string> output_names;
 
 #ifdef QGC_ENABLE_ONNXRUNTIME
-            // ONNX Runtime - Multi-GPU Support (Win11 only)
+                                            // ONNX Runtime - Multi-GPU Support (Win11 only)
     Ort::Env env{ORT_LOGGING_LEVEL_WARNING, "YOLO"};
 
-    // Vector of sessions (1 per GPU)
+            // Vector of sessions (1 per GPU)
     std::vector<std::unique_ptr<Ort::Session>> sessions;
     std::vector<int> gpuIds;
 
-    // Round-robin counter for load balancing
+            // Round-robin counter for load balancing
     std::atomic<int> nextGpuIndex{0};
 
-    // Legacy single session (for backward compatibility)
+            // Legacy single session (for backward compatibility)
     std::unique_ptr<Ort::Session> session;
 
             // Cached input/output names from model
@@ -267,7 +267,7 @@ bool YOLOv9Detector::loadModel(const std::string& modelPath)
             }
         }
 
-        // Validate model path first
+                // Validate model path first
         if (modelPath.empty()) {
             qCritical() << "YOLO: Model path is empty! Please set model path in settings.";
             return false;
@@ -283,9 +283,9 @@ bool YOLOv9Detector::loadModel(const std::string& modelPath)
         qDebug() << "YOLO: Checking DirectML availability...";
 
 #ifdef QGC_ENABLE_ONNXRUNTIME
-                // ========================
-                // Check DirectML availability first (Win11 build only)
-                // ========================
+                                                                // ========================
+                                                                // Check DirectML availability first (Win11 build only)
+                                                                // ========================
         bool useDirectML = IsDirectMLAvailable();
 
         if (!useDirectML) {
@@ -294,7 +294,7 @@ bool YOLOv9Detector::loadModel(const std::string& modelPath)
             qDebug() << "YOLO: DirectML available, initializing ONNX Runtime...";
         }
 #else
-        // Win10 build - ONNX Runtime disabled, always use OpenCV DNN
+       // Win10 build - ONNX Runtime disabled, always use OpenCV DNN
         qWarning() << "YOLO: Win10 build - ONNX Runtime not available, using OpenCV DNN with CPU";
         bool useDirectML = false;
 #endif
@@ -309,9 +309,9 @@ bool YOLOv9Detector::loadModel(const std::string& modelPath)
             // DirectML path (wrapped in scope for goto safety)
             // ========================
 
-            // ========================
-            // Auto-detect multiple GPUs
-            // ========================
+                    // ========================
+                    // Auto-detect multiple GPUs
+                    // ========================
             std::vector<int> availableGPUs = EnumerateGPUs();
             bool useAllGPUs = (availableGPUs.size() >= 2);
 
@@ -497,9 +497,9 @@ bool YOLOv9Detector::loadModel(const std::string& modelPath)
         }  // End of if (useDirectML)
 #endif // QGC_ENABLE_ONNXRUNTIME
 
-        // ========================
-        // OpenCV fallback (used if DirectML not available or failed)
-        // ========================
+                // ========================
+                // OpenCV fallback (used if DirectML not available or failed)
+                // ========================
 
         m->net = cv::dnn::readNetFromONNX(modelPath);
 
@@ -552,9 +552,9 @@ YOLOv9Detector::inference(const QImage& image)
 
     std::vector<cv::Mat> outputs;
 
-            // =================================
-            // ONNX Runtime (DirectML)
-            // =================================
+        // =================================
+        // ONNX Runtime (DirectML)
+        // =================================
 
 #ifdef QGC_ENABLE_ONNXRUNTIME
     if(m->useONNX)
@@ -725,10 +725,10 @@ YOLOv9Detector::inference(const QImage& image)
         for(int idx : indices)
         {
             int classId = class_ids[idx];
-            QString label = (classId >= 0 && classId < COCO_CLASSES.size()) 
-                ? QString::fromStdString(COCO_CLASSES[classId]) 
-                : QString("class_%1").arg(classId);
-            
+            QString label = (classId >= 0 && classId < COCO_CLASSES.size())
+                                ? QString::fromStdString(COCO_CLASSES[classId])
+                                : QString("class_%1").arg(classId);
+
             results.push_back({
                 QRectF(
                     boxes[idx].x / imgWidth,        // normalized x
@@ -747,9 +747,9 @@ YOLOv9Detector::inference(const QImage& image)
     }
 #endif // QGC_ENABLE_ONNXRUNTIME
 
-            // =================================
-            // OpenCV fallback
-            // =================================
+        // =================================
+        // OpenCV fallback
+        // =================================
 
 #ifdef QGC_ENABLE_ONNXRUNTIME
     else
@@ -785,7 +785,7 @@ YOLOv9Detector::inference(const QImage& image)
                 // POSTPROCESS for OpenCV
                 // =================================
 
-        // Debug output shape
+                // Debug output shape
         qDebug() << "OpenCV outputs.size() =" << outputs.size();
         qDebug() << "OpenCV outputs[0].dims =" << outputs[0].dims;
         for(int d = 0; d < outputs[0].dims; d++) {
@@ -794,11 +794,11 @@ YOLOv9Detector::inference(const QImage& image)
 
         float* data = (float*)outputs[0].data;
 
-        // YOLOv8/v9 output is [1, 84, 8400] → need to handle 3D tensor
+                // YOLOv8/v9 output is [1, 84, 8400] → need to handle 3D tensor
         int batch = 1;
         int dimensions = 84;  // 4 bbox + 80 classes
         int numAnchors = 8400;
-        
+
         if(outputs[0].dims == 3) {
             batch = outputs[0].size[0];
             dimensions = outputs[0].size[1];
@@ -812,9 +812,9 @@ YOLOv9Detector::inference(const QImage& image)
         }
 
         qDebug() << "OpenCV Postprocessing: batch=" << batch << ", dimensions=" << dimensions << ", numAnchors=" << numAnchors;
-        
+
         // Sample first anchor values
-        qDebug() << "Sample anchor[0]: cx=" << data[0] << ", cy=" << data[numAnchors] 
+        qDebug() << "Sample anchor[0]: cx=" << data[0] << ", cy=" << data[numAnchors]
                  << ", w=" << data[2*numAnchors] << ", h=" << data[3*numAnchors]
                  << ", class0_score=" << data[4*numAnchors];
 
@@ -886,10 +886,10 @@ YOLOv9Detector::inference(const QImage& image)
         for(int idx : indices)
         {
             int classId = class_ids[idx];
-            QString label = (classId >= 0 && classId < COCO_CLASSES.size()) 
-                ? QString::fromStdString(COCO_CLASSES[classId]) 
-                : QString("class_%1").arg(classId);
-            
+            QString label = (classId >= 0 && classId < COCO_CLASSES.size())
+                                ? QString::fromStdString(COCO_CLASSES[classId])
+                                : QString("class_%1").arg(classId);
+
             results.push_back({
                 QRectF(
                     boxes[idx].x / imgWidth,        // normalized x
