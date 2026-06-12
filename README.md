@@ -1,61 +1,112 @@
+<div align="center">
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Dronecode/UX-Design/35d8148a8a0559cd4bcf50bfa2c94614983cce91/QGC/Branding/Deliverables/QGC_RGB_Logo_Horizontal_Positive_PREFERRED/QGC_RGB_Logo_Horizontal_Positive_PREFERRED.svg" alt="QGroundControl Logo" width="500">
-</p>
+# 🚁 XB GroundControl
 
-<p align="center">
-  <a href="https://github.com/mavlink/QGroundControl/releases">
-    <img src="https://img.shields.io/github/release/mavlink/QGroundControl.svg" alt="Latest Release">
-  </a>
-</p>
+### Customized Ground Control Station based on QGroundControl
 
-*QGroundControl* (QGC) is a highly intuitive and powerful Ground Control Station (GCS) designed for UAVs. Whether you're a first-time pilot or an experienced professional, QGC provides a seamless user experience for flight control and mission planning, making it the go-to solution for any *MAVLink-enabled drone*.
+[![C++](https://img.shields.io/badge/C%2B%2B-17-blue.svg)]()
+[![Qt](https://img.shields.io/badge/Qt-Framework-green.svg)]()
+[![Linux](https://img.shields.io/badge/Linux-Ubuntu-orange.svg)]()
+[![MAVLink](https://img.shields.io/badge/MAVLink-Protocol-red.svg)]()
+[![GStreamer](https://img.shields.io/badge/GStreamer-Streaming-purple.svg)]()
 
----
-
-### 🌟 *Why Choose QGroundControl?*
-
-- *🚀 Ease of Use*: A beginner-friendly interface designed for smooth operation without sacrificing advanced features for pros.
-- *✈️ Comprehensive Flight Control*: Full flight control and mission management for *PX4* and *ArduPilot* powered UAVs.
-- *🛠️ Mission Planning*: Easily plan complex missions with a simple drag-and-drop interface.
-
-🔍 For a deeper dive into using QGC, check out the [User Manual](https://docs.qgroundcontrol.com/en/) – although thanks to QGC's intuitive UI, you may not even need it!
+</div>
 
 ---
 
-### 🚁 *Key Features*
+## 📖 Overview
 
-- 🕹️ *Full Flight Control*: Supports all *MAVLink drones*.
-- ⚙️ *Vehicle Setup*: Tailored configuration for *PX4* and *ArduPilot* platforms.
-- 🔧 *Fully Open Source*: Customize and extend the software to suit your needs.
+XB GroundControl is a customized Ground Control Station (GCS) developed on top of QGroundControl for UAV monitoring, mission planning, telemetry visualization, and real-time video streaming.
 
-🎯 Check out the latest updates in our [New Features and Release Notes](https://github.com/mavlink/qgroundcontrol/blob/master/CHANGELOG.md).
+The project focuses on improving drone operations through enhanced networking capabilities, AI-assisted monitoring, user experience improvements, and embedded Linux integration.
 
 ---
 
-### 💻 *Get Involved!*
+## ✨ Key Contributions
 
-QGroundControl is *open-source*, meaning you have the power to shape it! Whether you're fixing bugs, adding features, or customizing for your specific needs, QGC welcomes contributions from the community.
+### 🎥 Real-Time Video Streaming
 
-🛠️ Start building today with our [Developer Guide](https://dev.qgroundcontrol.com/en/) and [build instructions](https://dev.qgroundcontrol.com/en/getting_started/).
+* Implemented dual video stream support using GStreamer.
+* Improved low-latency video transmission for UAV operations.
+* Participated in adaptive bitrate research for TCP-based streaming systems.
+
+### 🚁 Drone Operations
+
+* Developed drone control triggers and telemetry features.
+* Implemented obstacle warning and notification systems.
+* Enhanced MAVLink communication workflows.
+
+### 🤖 AI Integration
+
+* Integrated AI-based object detection capabilities.
+* Displayed real-time detection results within the Ground Control Station.
+
+### 🎨 User Interface
+
+* Customized Qt/QML interfaces.
+* Added Dark Map support.
+* Improved usability and user experience.
+
+### 🌦 Additional Features
+
+* User authentication system.
+* Weather monitoring and alert functionalities.
+* System notification improvements.
 
 ---
 
-### 🔗 *Useful Links*
+## 🛠 Tech Stack
 
-- 🌐 [Official Website](http://qgroundcontrol.com)
-- 📘 [User Manual](https://docs.qgroundcontrol.com/en/)
-- 🛠️ [Developer Guide](https://dev.qgroundcontrol.com/en/)
-- 💬 [Discussion & Support](https://docs.qgroundcontrol.com/en/Support/Support.html)
-- 🤝 [Contributing](https://dev.qgroundcontrol.com/en/contribute/)
-- 📜 [License Information](https://github.com/mavlink/qgroundcontrol/blob/master/.github/COPYING.md)
+| Category      | Technologies                    |
+| ------------- | ------------------------------- |
+| Language      | C++                             |
+| Framework     | Qt / QML                        |
+| Video         | GStreamer                       |
+| Communication | MAVLink                         |
+| Networking    | TCP/IP                          |
+| Platform      | Linux, Embedded Linux           |
+| Devices       | Raspberry Pi, OpenWrt, MikroTik |
 
 ---
 
-With QGroundControl, you're in full command of your UAV, ready to take your missions to the next level.
+## 🖼 Screenshots
+
+### Main Dashboard
+
+<img src="images/dashboard.png" width="900">
+
+### Dual Video Streaming
+
+<img src="images/video_stream.png" width="900">
+
+### AI Object Detection
+
+<img src="images/object_detection.png" width="900">
 
 ---
 
-### Stargazers over time
+## 📌 My Responsibilities
 
-[![Stargazers over time](https://starchart.cc/mavlink/qgroundcontrol.svg?variant=adaptive)](https://starchart.cc/mavlink/qgroundcontrol)
+* Feature development using C++ and Qt.
+* Networking and communication research.
+* Video streaming integration and optimization.
+* Embedded Linux deployment and testing.
+* UI customization and system feature development.
+
+---
+
+## 🔗 Based On
+
+This project is built upon the open-source QGroundControl platform:
+
+https://github.com/mavlink/qgroundcontrol
+
+Special thanks to the Dronecode and QGroundControl communities.
+
+---
+
+## 👨‍💻 Author
+
+Nguyen Nhat Hoang
+
+C++ Developer | System Programming | Embedded Linux | Cybersecurity
